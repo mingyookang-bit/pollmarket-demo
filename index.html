@@ -1,0 +1,2486 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>폴마켓 - 인터랙티브 데모 (전체)</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; font-family: 'Pretendard', sans-serif; }
+  body { background: #0F1419; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 30px 20px; color: #fff; }
+  .demo-wrapper { display: flex; gap: 50px; align-items: flex-start; max-width: 1200px; width: 100%; }
+  .demo-guide { flex: 1; max-width: 380px; position: sticky; top: 30px; }
+  .demo-guide h1 { font-size: 32px; font-weight: 700; margin-bottom: 6px; color: #3182F6; }
+  .demo-guide .subtitle { font-size: 13px; color: #8B95A1; margin-bottom: 20px; }
+  .step-info { background: rgba(49,130,246,0.08); border-left: 3px solid #3182F6; padding: 14px 16px; border-radius: 8px; margin-bottom: 14px; }
+  .step-num { font-size: 11px; color: #3182F6; font-weight: 700; margin-bottom: 4px; letter-spacing: 1px; }
+  .step-title { font-size: 17px; font-weight: 700; margin-bottom: 6px; color: #fff; }
+  .step-desc { font-size: 13px; color: #B0B8C1; line-height: 1.5; }
+  .ad-notice { background: rgba(255,122,0,0.12); border: 1px solid rgba(255,122,0,0.3); border-radius: 8px; padding: 10px 12px; margin-top: 12px; }
+  .ad-title { font-size: 11px; font-weight: 700; color: #FF7A00; margin-bottom: 3px; }
+  .ad-desc { font-size: 11px; color: #FFB266; line-height: 1.4; }
+  .controls { display: flex; gap: 8px; margin-top: 16px; }
+  .ctrl-btn { flex: 1; height: 40px; background: rgba(49,130,246,0.15); border: 1px solid rgba(49,130,246,0.3); border-radius: 10px; color: #3182F6; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .ctrl-btn:hover { background: rgba(49,130,246,0.25); }
+  .ctrl-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .progress { margin-top: 14px; height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; overflow: hidden; }
+  .progress-bar { height: 100%; background: linear-gradient(90deg, #3182F6, #4D8FFF); transition: width 0.4s ease; }
+  .nav-list { margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.08); }
+  .nav-list-title { font-size: 11px; color: #8B95A1; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+  .nav-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; max-height: 320px; overflow-y: auto; padding-right: 4px; }
+  .nav-grid::-webkit-scrollbar { width: 4px; }
+  .nav-grid::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+  .nav-item { padding: 7px 9px; background: rgba(255,255,255,0.04); border-radius: 6px; font-size: 11px; color: #8B95A1; cursor: pointer; transition: all 0.15s; }
+  .nav-item:hover { background: rgba(49,130,246,0.15); color: #fff; }
+  .nav-item.active { background: rgba(49,130,246,0.25); color: #3182F6; font-weight: 700; }
+
+  .phone-frame { width: 390px; height: 844px; background: #fff; border-radius: 40px; border: 10px solid #1a1a1a; overflow: hidden; position: relative; box-shadow: 0 30px 80px rgba(0,0,0,0.5); flex-shrink: 0; }
+
+  .screen { width: 100%; height: 100%; background: #F2F4F6; display: none; flex-direction: column; overflow: hidden; color: #191F28; position: relative; }
+  .screen.active { display: flex; }
+
+  .scroll-area { flex: 1; overflow-y: auto; }
+  .scroll-area::-webkit-scrollbar { display: none; }
+
+  .gnb { background: #fff; border-top: 1px solid #E5E8EB; padding: 8px 0 16px; display: grid; grid-template-columns: repeat(4, 1fr); flex-shrink: 0; }
+  .gnb-item { text-align: center; cursor: pointer; }
+  .gnb-item svg { display: block; margin: 0 auto 2px; }
+  .gnb-item span { font-size: 10px; color: #8B95A1; }
+  .gnb-item.active svg { stroke: #3182F6 !important; }
+  .gnb-item.active span { color: #3182F6; font-weight: 700; }
+
+  .top-header { background: #fff; padding: 16px 20px 12px; display: flex; align-items: center; justify-content: space-between; border-bottom: 0.5px solid #E5E8EB; flex-shrink: 0; }
+  .top-title { font-size: 20px; font-weight: 700; }
+  .header-back { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .header-bell { position: relative; cursor: pointer; }
+  .bell-badge { position: absolute; top: -2px; right: -2px; min-width: 14px; height: 14px; border-radius: 7px; background: #F04452; color: white; font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
+
+  .btn-primary { width: 100%; height: 56px; border-radius: 16px; background: #3182F6; border: none; color: white; font-size: 17px; font-weight: 700; cursor: pointer; }
+  .btn-primary:hover { background: #2570E5; }
+  .btn-secondary { width: 100%; height: 44px; border-radius: 12px; background: white; border: 1px solid #E5E8EB; color: #8B95A1; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .card { background: white; border-radius: 16px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+
+  @keyframes celebrate { 0% { transform: scale(0); opacity: 0; } 50% { transform: scale(1.2); } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes confettiAnim { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(-300px) rotate(360deg); opacity: 0; } }
+  @keyframes glowPulse { 0%,100% { box-shadow: 0 0 30px rgba(49,130,246,0.3); } 50% { box-shadow: 0 0 60px rgba(49,130,246,0.6); } }
+  @keyframes glowOrange { 0%,100% { box-shadow: 0 0 30px rgba(255,122,0,0.4); } 50% { box-shadow: 0 0 60px rgba(255,122,0,0.7); } }
+  @keyframes pulseAnim { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes flameWave { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-2px) scale(1.05); } }
+  @keyframes float1 { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-6px) rotate(3deg); } }
+  @keyframes float2 { 0%,100% { transform: translateY(0) rotate(5deg); } 50% { transform: translateY(-8px) rotate(-2deg); } }
+  @keyframes float3 { 0%,100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-4px) rotate(2deg); } }
+  @keyframes float4 { 0%,100% { transform: translateY(0) rotate(8deg); } 50% { transform: translateY(-7px) rotate(-3deg); } }
+  @keyframes float5 { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-5px) rotate(5deg); } }
+  @keyframes countdownPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+  @keyframes scaleNum { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  .pulse-anim { animation: pulseAnim 1.5s infinite; }
+  .flame-anim { animation: flameWave 1.5s ease-in-out infinite; display: inline-block; }
+  .glow-blue { animation: glowPulse 2.5s infinite; }
+  .glow-orange { animation: glowOrange 2.5s infinite; }
+  .celebrate-anim { animation: celebrate 0.8s ease; }
+  .slide-anim { animation: slideUp 0.5s ease; }
+  .countdown-anim { animation: countdownPulse 1s infinite; }
+  .scale-num-anim { animation: scaleNum 0.6s ease 0.4s both; }
+
+  .confetti-piece { position: absolute; width: 8px; height: 8px; animation: confettiAnim 1.8s ease-out; pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="demo-wrapper">
+
+<div class="demo-guide">
+  <h1>폴마켓</h1>
+  <p class="subtitle">예측 평판 커뮤니티 · 인터랙티브 데모</p>
+
+  <div class="step-info">
+    <div class="step-num" id="stepNum">STEP 1 / 19</div>
+    <div class="step-title" id="stepTitle">신규 가입 환영</div>
+    <div class="step-desc" id="stepDesc">카카오 로그인 후 첫 진입. +100점 + Lv1 입문 칭호 지급.</div>
+    <div class="ad-notice" id="adNotice" style="display:none;">
+      <div class="ad-title" id="adNoticeTitle">⚡ 광고 플로우</div>
+      <div class="ad-desc" id="adNoticeDesc"></div>
+    </div>
+  </div>
+
+  <div class="progress"><div class="progress-bar" id="progressBar" style="width: 5%;"></div></div>
+
+  <div class="controls">
+    <button class="ctrl-btn" id="prevBtn" onclick="goPrev()">← 이전</button>
+    <button class="ctrl-btn" id="nextBtn" onclick="goNext()">다음 →</button>
+  </div>
+
+  <div class="nav-list">
+    <div class="nav-list-title">전체 화면 (19개)</div>
+    <div class="nav-grid" id="navGrid"></div>
+  </div>
+</div>
+
+<div class="phone-frame" id="phoneFrame"></div>
+
+</div>
+
+<script>
+const STEPS = [
+  { id: 1, title: "온보딩", desc: "앱 첫 실행. 당신을 증명해보세요. 화제성 말풍선 4개 + 카카오 로그인."},
+  { id: 2, title: "신규 가입 환영", desc: "카카오 로그인 후 첫 진입. +100점 + Lv1 입문 칭호 + 카테고리 선택."},
+  { id: 3, title: "홈 (출석 카드)", desc: "오렌지 출석 카드 + 카테고리 필터 + LIVE 폴 카드."},
+  { id: 4, title: "폴 예측 (광고 X)", desc: "예측 참여 시 광고 없음. 분포/슬라이더/코멘트.", noAd: true},
+  { id: 5, title: "예측 확정", desc: "예측 확정 후 결과 대기 상태."},
+  { id: 6, title: "광고 노출 (5초) ⚡", desc: "예측 결과 확인 직전 5초 광고 노출.", isAd: true},
+  { id: 7, title: "결과 발표 (적중)", desc: "광고 시청 후 적중! +180점 회수 + 컨페티."},
+  { id: 8, title: "리그 갱신", desc: "28위 → 22위 ▲6 점프. 셀러브레이션."},
+  { id: 9, title: "자랑 공유", desc: "Toss Blue 그라데이션. 카톡/인스타/X/링크."},
+  { id: 10, title: "미적중 결과", desc: "광고 화면에서 '미적중 시나리오' 보조 링크로 진입. 회복 환상만 자극.", noAd: true},
+  { id: 11, title: "폴 결과 공개", desc: "적중/미적중 결과 화면에서 '전체 결과 보기'로 진입 가능."},
+  { id: 12, title: "30명 리그 메인", desc: "TOP3 시상대 + 28위 본인 강등권 + 30명 순위표. 시즌 진행바 클릭 시 시즌 종료 진입."},
+  { id: 13, title: "커뮤니티 메인", desc: "인기/최신/팔로잉 + 평판 시그널 + FAB."},
+  { id: 14, title: "마이페이지", desc: "Lv12 판단의 눈 + 4연승 + 카테고리 적중률."},
+  { id: 15, title: "출석 체크", desc: "출석하고 +20점 받기. 결과 직전 광고 노출 (예측과 동일 패턴).", isAd: true},
+  { id: 16, title: "퀴즈", desc: "10초 4지선다 → 정답 확인하기. 결과 직전 광고 노출 (예측과 동일 패턴).", isAd: true},
+  { id: 17, title: "시즌 종료 + 승급", desc: "30명 리그 화면 시즌 진행바 클릭으로 진입 가능. 골드 + 28위 → 3위 + Lv12→19."},
+  { id: 18, title: "프리미엄 구독", desc: "월 2,900원. 광고 제거 + 배당률 +0.3."},
+  { id: 19, title: "스폰서 리그", desc: "삼성증권. 총상금 3천만원. 폴 카드/CTA 클릭 시 폴 예측으로 이동."},
+  { id: 20, title: "출석 보상 획득 (NEW)", desc: "광고 후 +20점 회수 + 퀴즈 자연 연결. 도파민 + 동선 강화."},
+  { id: 21, title: "퀴즈 정답 + 보상 (NEW)", desc: "광고 후 정답 공개 + 30점 회수 + 정답률 분포."},
+  { id: 22, title: "시즌 종료 자랑 공유 (NEW)", desc: "Season 12 결산 골드 카드. 28→3위 ▲25 + 칭호 변화 + 챔피언스 승급."},
+  { id: 23, title: "리그 갱신 자랑 공유 (NEW)", desc: "리그 28→22위 ▲6 점프 그린 카드. 적중 폴 + 소수파 보너스 정보."}
+];
+
+let currentStep = 1;
+let adNextStep = 7; // 광고 후 이동할 다음 화면 (기본: 예측 적중 결과)
+
+const navGrid = document.getElementById('navGrid');
+STEPS.forEach((s, i) => {
+  const el = document.createElement('div');
+  el.className = 'nav-item' + (i === 0 ? ' active' : '');
+  el.textContent = s.id + '. ' + s.title;
+  el.onclick = () => goTo(s.id);
+  el.dataset.id = s.id;
+  navGrid.appendChild(el);
+});
+
+function goTo(id) {
+  if (id < 1 || id > STEPS.length) return;
+  currentStep = id;
+  const step = STEPS[id - 1];
+
+  document.getElementById('stepNum').textContent = `STEP ${id} / ${STEPS.length}`;
+  document.getElementById('stepTitle').textContent = step.title;
+  document.getElementById('stepDesc').textContent = step.desc;
+  document.getElementById('progressBar').style.width = (id / STEPS.length * 100) + '%';
+
+  const adNotice = document.getElementById('adNotice');
+  const adTitle = document.getElementById('adNoticeTitle');
+  const adDesc = document.getElementById('adNoticeDesc');
+  if (step.isAd) {
+    adNotice.style.display = 'block';
+    adTitle.textContent = '⚡ 광고 노출';
+    adDesc.textContent = '이 화면에서 광고가 노출되어 수익이 발생합니다';
+    adNotice.style.background = 'rgba(255,122,0,0.12)';
+    adNotice.style.borderColor = 'rgba(255,122,0,0.3)';
+    adTitle.style.color = '#FF7A00';
+    adDesc.style.color = '#FFB266';
+  } else if (step.noAd) {
+    adNotice.style.display = 'block';
+    adTitle.textContent = '✅ 광고 없음';
+    adDesc.textContent = '예측 참여 시에는 광고가 노출되지 않아 사용자 경험을 보호합니다';
+    adNotice.style.background = 'rgba(0,200,150,0.12)';
+    adNotice.style.borderColor = 'rgba(0,200,150,0.3)';
+    adTitle.style.color = '#00C896';
+    adDesc.style.color = '#66D9B8';
+  } else {
+    adNotice.style.display = 'none';
+  }
+
+  document.querySelectorAll('.nav-item').forEach(el => {
+    el.classList.toggle('active', parseInt(el.dataset.id) === id);
+  });
+
+  document.getElementById('prevBtn').disabled = (id === 1);
+  document.getElementById('nextBtn').disabled = (id === STEPS.length);
+
+  // 화면 렌더
+  const phoneFrame = document.getElementById('phoneFrame');
+  phoneFrame.innerHTML = `<div class="screen active">${SCREEN_TEMPLATES[id]}</div>`;
+}
+function goNext() { goTo(currentStep + 1); }
+function goPrev() { goTo(currentStep - 1); }
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goNext();
+  if (e.key === 'ArrowLeft') goPrev();
+});
+</script>
+
+<!-- 화면 정의 (인라인) -->
+<script>
+// 폴마켓 화면 정의 - Part 1 (1~6)
+
+const SCREEN_TEMPLATES = {};
+
+// 공통: GNB
+const gnb = (active) => `
+<div class="gnb">
+  <div class="gnb-item ${active==='home'?'active':''}" onclick="goTo(3)">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8B95A1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span>홈</span>
+  </div>
+  <div class="gnb-item ${active==='league'?'active':''}" onclick="goTo(12)">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8B95A1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+    <span>리그</span>
+  </div>
+  <div class="gnb-item ${active==='community'?'active':''}" onclick="goTo(13)">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8B95A1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <span>커뮤니티</span>
+  </div>
+  <div class="gnb-item ${active==='my'?'active':''}" onclick="goTo(14)">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8B95A1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    <span>마이</span>
+  </div>
+</div>`;
+
+const bell = `<div class="header-bell">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#191F28" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+  <div class="bell-badge">3</div>
+</div>`;
+
+const backBtn = `<div class="header-back" onclick="goPrev()">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#191F28" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15,18 9,12 15,6"/></svg>
+</div>`;
+
+const confettiHTML = `<div style="position:absolute; inset:0; pointer-events:none; overflow:hidden;">
+  <div class="confetti-piece" style="left:12%; top:30%; background:#3182F6; border-radius:2px; animation-delay:0.2s;"></div>
+  <div class="confetti-piece" style="left:25%; top:25%; background:#FFD700; border-radius:50%; animation-delay:0.4s;"></div>
+  <div class="confetti-piece" style="left:45%; top:20%; background:#00C896; border-radius:2px; animation-delay:0.1s;"></div>
+  <div class="confetti-piece" style="left:65%; top:28%; background:#FF7A00; border-radius:50%; animation-delay:0.3s;"></div>
+  <div class="confetti-piece" style="left:80%; top:22%; background:#F04452; border-radius:2px; animation-delay:0.5s;"></div>
+  <div class="confetti-piece" style="left:35%; top:40%; background:#3182F6; border-radius:50%; animation-delay:0.6s;"></div>
+  <div class="confetti-piece" style="left:70%; top:35%; background:#FFD700; border-radius:2px; animation-delay:0.4s;"></div>
+</div>`;
+
+// 신규 가입 환영 v3 (카카오 로그인 후 - STEP 2): Lv1 제거 + 카테고리 칩 + CTA 변경
+SCREEN_TEMPLATES[2] = `
+<div style="background:#fff; padding:32px 24px 0; text-align:center; position:relative;">
+  ${confettiHTML}
+  <div style="display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:32px;">
+    <svg width="24" height="24" viewBox="0 0 48 48">
+      <rect width="48" height="48" rx="10" fill="#3182F6"/>
+      <path d="M14 12 L14 36 M14 12 L26 12 Q33 12 33 19 Q33 26 26 26 L14 26" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M30 32 L34 28 L38 32" stroke="#FF7A00" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </svg>
+    <span style="font-size:16px; font-weight:800; color:#191F28; letter-spacing:-0.3px;">폴마켓</span>
+  </div>
+  <div class="celebrate-anim" style="font-size:48px; margin-bottom:12px;">🎉</div>
+  <div class="celebrate-anim" style="font-size:26px; font-weight:700; line-height:1.3; margin-bottom:8px;">환영합니다!</div>
+  <div style="font-size:14px; color:#8B95A1; line-height:1.6;">코스피_3847님,<br>가입 축하 선물이 도착했어요</div>
+</div>
+
+<div class="scale-num-anim glow-blue" style="margin:32px 20px 0; background:linear-gradient(135deg,#3182F6 0%,#1A5FCC 100%); border-radius:24px; padding:32px 20px; text-align:center;">
+  <div style="display:flex; align-items:baseline; justify-content:center; gap:4px; margin-bottom:8px;">
+    <span style="font-size:20px; font-weight:700; color:rgba(255,255,255,0.85);">+</span>
+    <span style="font-size:64px; font-weight:700; color:white; line-height:1;">100</span>
+    <span style="font-size:24px; font-weight:700; color:rgba(255,255,255,0.95);">점</span>
+  </div>
+  <div style="font-size:14px; color:rgba(255,255,255,0.95); font-weight:600;">신규 가입 예측력 지급 완료</div>
+</div>
+
+<div class="slide-anim" style="padding:32px 20px 0;">
+  <div style="font-size:14px; font-weight:700; margin-bottom:6px;">관심 카테고리를 선택하세요</div>
+  <div style="font-size:11px; color:#8B95A1; margin-bottom:14px;">선택한 카테고리의 폴이 먼저 보여요 · 복수 선택 가능</div>
+
+  <div style="display:flex; flex-wrap:wrap; gap:8px;">
+    <div style="display:inline-flex; align-items:center; gap:6px; padding:10px 14px; border-radius:24px; border:1.5px solid #3182F6; background:#EBF3FF; font-size:13px; font-weight:600; color:#3182F6; cursor:pointer;">
+      <span style="font-size:14px;">📈</span><span>코스피</span>
+    </div>
+    <div style="display:inline-flex; align-items:center; gap:6px; padding:10px 14px; border-radius:24px; border:1.5px solid #3182F6; background:#EBF3FF; font-size:13px; font-weight:600; color:#3182F6; cursor:pointer;">
+      <span style="font-size:14px;">📱</span><span>삼성전자</span>
+    </div>
+    <div style="display:inline-flex; align-items:center; gap:6px; padding:10px 14px; border-radius:24px; border:1.5px solid #E5E8EB; background:white; font-size:13px; font-weight:600; color:#8B95A1; cursor:pointer;">
+      <span style="font-size:14px;">💾</span><span>하이닉스</span>
+    </div>
+    <div style="display:inline-flex; align-items:center; gap:6px; padding:10px 14px; border-radius:24px; border:1.5px solid #3182F6; background:#EBF3FF; font-size:13px; font-weight:600; color:#3182F6; cursor:pointer;">
+      <span style="font-size:14px;">⚾</span><span>KBO</span>
+    </div>
+    <div style="display:inline-flex; align-items:center; gap:6px; padding:10px 14px; border-radius:24px; border:1.5px solid #E5E8EB; background:white; font-size:13px; font-weight:600; color:#8B95A1; cursor:pointer;">
+      <span style="font-size:14px;">⚽</span><span>EPL</span>
+    </div>
+    <div style="display:inline-flex; align-items:center; gap:6px; padding:10px 14px; border-radius:24px; border:1.5px solid #E5E8EB; background:white; font-size:13px; font-weight:600; color:#8B95A1; cursor:pointer;">
+      <span style="font-size:14px;">🏛️</span><span>정치</span>
+    </div>
+  </div>
+</div>
+
+<div style="margin-top:auto; padding:24px 20px 32px;">
+  <button class="btn-primary" onclick="goNext()">지금 예측 보러가기 →</button>
+</div>`;
+
+// 온보딩 (앱 첫 실행 - STEP 1) v6: BI 로고 + 베네핏 카드 제거 + 말풍선 5개
+SCREEN_TEMPLATES[1] = `
+<div style="padding:40px 24px 0; display:flex; align-items:center; justify-content:center; gap:8px;">
+  <svg width="32" height="32" viewBox="0 0 48 48">
+    <rect width="48" height="48" rx="10" fill="#3182F6"/>
+    <path d="M14 12 L14 36 M14 12 L26 12 Q33 12 33 19 Q33 26 26 26 L14 26" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M30 32 L34 28 L38 32" stroke="#FF7A00" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </svg>
+  <span style="font-size:20px; font-weight:800; color:#191F28; letter-spacing:-0.5px;">폴마켓</span>
+</div>
+
+<div style="padding:36px 24px 0; text-align:center;">
+  <div style="font-size:30px; font-weight:700; line-height:1.3; margin-bottom:14px; letter-spacing:-0.5px;">지금 뭐가 핫한지,<br>다들 뭐 보는지</div>
+</div>
+
+<div style="text-align:center; margin-bottom:8px;">
+  <div style="display:inline-flex; align-items:center; gap:6px; background:#EBF3FF; border-radius:20px; padding:7px 14px;">
+    <div class="pulse-anim" style="width:6px; height:6px; border-radius:50%; background:#F04452;"></div>
+    <span style="font-size:13px; color:#3182F6; font-weight:700;">12,847명이 매일 예측 중</span>
+  </div>
+</div>
+
+<div style="position:relative; flex:1; padding:0 20px; margin-top:20px;">
+  <div style="position:relative; min-height:380px;">
+
+    <div style="position:absolute; top:0; left:6%; background:white; border-radius:16px 16px 16px 4px; padding:11px 14px; box-shadow:0 6px 16px rgba(0,0,0,0.08); animation:float1 3s infinite;">
+      <div style="font-size:13px; font-weight:600; color:#191F28;">삼성전자 30만원 갈까?</div>
+      <div style="display:flex; align-items:center; gap:5px; margin-top:3px;">
+        <span style="font-size:10px; color:#FF7A00; font-weight:600;">#삼성전자</span>
+        <span style="font-size:9px; color:#E5E8EB;">·</span>
+        <span style="font-size:10px; color:#8B95A1;">892명 참여</span>
+      </div>
+    </div>
+
+    <div style="position:absolute; top:60px; right:4%; background:white; border-radius:16px 16px 4px 16px; padding:11px 14px; box-shadow:0 6px 16px rgba(0,0,0,0.08); animation:float2 3.5s infinite;">
+      <div style="font-size:13px; font-weight:600; color:#191F28;">코스피 종가 상승할까?</div>
+      <div style="display:flex; align-items:center; gap:5px; margin-top:3px;">
+        <div class="pulse-anim" style="width:5px; height:5px; border-radius:50%; background:#F04452;"></div>
+        <span style="font-size:10px; color:#F04452; font-weight:700;">LIVE</span>
+        <span style="font-size:9px; color:#E5E8EB;">·</span>
+        <span style="font-size:10px; color:#8B95A1;">1,247명</span>
+      </div>
+    </div>
+
+    <div style="position:absolute; top:148px; left:4%; background:white; border-radius:16px 16px 16px 4px; padding:11px 14px; box-shadow:0 6px 16px rgba(0,0,0,0.08); animation:float3 2.8s infinite;">
+      <div style="font-size:13px; font-weight:600; color:#191F28;">LG 또 우승할까?</div>
+      <div style="display:flex; align-items:center; gap:5px; margin-top:3px;">
+        <span style="font-size:10px; color:#00C896; font-weight:600;">#KBO</span>
+        <span style="font-size:9px; color:#E5E8EB;">·</span>
+        <span style="font-size:10px; color:#8B95A1;">2,103명 참여</span>
+      </div>
+    </div>
+
+    <div style="position:absolute; top:218px; right:6%; background:white; border-radius:16px 16px 4px 16px; padding:11px 14px; box-shadow:0 6px 16px rgba(0,0,0,0.08); animation:float4 3.2s infinite;">
+      <div style="font-size:13px; font-weight:600; color:#191F28;">HBM 관련주 강세 지속?</div>
+      <div style="display:flex; align-items:center; gap:5px; margin-top:3px;">
+        <span style="font-size:10px; color:#FF7A00; font-weight:600;">#하이닉스</span>
+        <span style="font-size:9px; color:#E5E8EB;">·</span>
+        <span style="font-size:10px; color:#8B95A1;">1,548명 참여</span>
+      </div>
+    </div>
+
+    <div style="position:absolute; top:300px; left:8%; background:white; border-radius:16px 16px 16px 4px; padding:11px 14px; box-shadow:0 6px 16px rgba(0,0,0,0.08); animation:float5 3.4s infinite;">
+      <div style="font-size:13px; font-weight:600; color:#191F28;">다음 대통령은 누가?</div>
+      <div style="display:flex; align-items:center; gap:5px; margin-top:3px;">
+        <span style="font-size:10px; color:#3182F6; font-weight:600;">#정치</span>
+        <span style="font-size:9px; color:#E5E8EB;">·</span>
+        <span style="font-size:10px; color:#8B95A1;">5,672명 참여</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div style="padding:16px 20px 28px;">
+  <button class="btn-primary" onclick="goNext()" style="background:#FEE500; color:#191F28; display:flex; align-items:center; justify-content:center; gap:8px;">
+    <span style="font-size:16px;">💬</span> 카카오로 3초만에 시작
+  </button>
+  <div style="text-align:center; margin-top:10px;">
+    <span style="font-size:12px; color:#8B95A1;">예측 안 해도 OK · 보기만 해도 충분해요</span>
+  </div>
+</div>`;
+
+// 3. 홈
+SCREEN_TEMPLATES[3] = `
+<div class="top-header">
+  <div style="display:flex; align-items:center; gap:6px;">
+    <svg width="22" height="22" viewBox="0 0 48 48">
+      <rect width="48" height="48" rx="10" fill="#3182F6"/>
+      <path d="M14 12 L14 36 M14 12 L26 12 Q33 12 33 19 Q33 26 26 26 L14 26" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M30 32 L34 28 L38 32" stroke="#FF7A00" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </svg>
+    <span class="top-title" style="font-weight:800; letter-spacing:-0.3px;">폴마켓</span>
+  </div>
+  <div style="display:flex; align-items:center; gap:12px;">
+    <div style="display:inline-flex; align-items:center; gap:4px; background:#EBF3FF; border-radius:20px; padding:5px 10px;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#3182F6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13,2 3,14 12,14 11,22 21,10 12,10 13,2"/></svg>
+      <span style="font-size:13px; font-weight:700; color:#3182F6;">500점</span>
+    </div>
+    ${bell}
+  </div>
+</div>
+
+<div class="scroll-area">
+  <div style="padding:12px 16px 0;">
+    <div onclick="goTo(15)" style="background:linear-gradient(135deg,#FF7A00 0%,#FF9F40 100%); border-radius:16px; padding:14px 16px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 4px 12px rgba(255,122,0,0.25); cursor:pointer;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span class="flame-anim" style="font-size:28px;">🔥</span>
+        <div>
+          <div style="font-size:14px; font-weight:700; color:white;">3일 연속 출석 중</div>
+          <div style="font-size:11px; color:rgba(255,255,255,0.85); margin-top:1px;">오늘 출석하면 <span style="font-weight:700;">+20점 보너스</span></div>
+        </div>
+      </div>
+      <button style="height:36px; border-radius:10px; background:white; border:none; color:#FF7A00; font-size:13px; font-weight:700; padding:0 14px; white-space:nowrap;">출석하기</button>
+    </div>
+  </div>
+
+  <div style="background:white; margin-top:12px; padding:10px 16px 12px; display:flex; gap:8px; overflow-x:auto; border-bottom:0.5px solid #E5E8EB;">
+    <div style="flex-shrink:0; height:30px; border-radius:16px; padding:0 12px; background:#3182F6; display:flex; align-items:center;"><span style="font-size:12px; font-weight:600; color:white;">전체</span></div>
+    <div style="flex-shrink:0; height:30px; border-radius:16px; padding:0 12px; background:white; border:1px solid #E5E8EB; display:flex; align-items:center;"><span style="font-size:12px;">#코스피</span></div>
+    <div style="flex-shrink:0; height:30px; border-radius:16px; padding:0 12px; background:white; border:1px solid #E5E8EB; display:flex; align-items:center;"><span style="font-size:12px;">#삼성전자</span></div>
+    <div style="flex-shrink:0; height:30px; border-radius:16px; padding:0 12px; background:white; border:1px solid #E5E8EB; display:flex; align-items:center;"><span style="font-size:12px;">#KBO</span></div>
+  </div>
+
+  <div style="padding:10px 16px 16px; display:flex; flex-direction:column; gap:10px;">
+    <div onclick="goTo(4)" style="background:#fff; border:2px solid #3182F6; border-radius:16px; padding:16px; box-shadow:0 4px 16px rgba(49,130,246,0.1); cursor:pointer;">
+      <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+        <div style="background:#FFF1E0; border-radius:6px; padding:2px 8px;"><span style="font-size:11px; font-weight:700; color:#FF7A00;">#코스피</span></div>
+        <div style="display:flex; align-items:center; gap:4px;">
+          <div class="pulse-anim" style="width:7px; height:7px; border-radius:50%; background:#F04452;"></div>
+          <span style="font-size:11px; font-weight:700; color:#F04452;">LIVE</span>
+        </div>
+      </div>
+      <div style="font-size:16px; font-weight:700; margin-bottom:12px;">오늘 코스피 종가, 전일 대비 상승할까요?</div>
+      <div style="height:8px; border-radius:4px; overflow:hidden; display:flex; margin-bottom:6px;">
+        <div style="width:64%; background:#F04452;"></div><div style="width:36%; background:#3182F6;"></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+        <span style="font-size:11px; color:#F04452; font-weight:600;">상승 64%</span>
+        <span style="font-size:11px; color:#3182F6; font-weight:600;">하락 36% ← 소수파!</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; padding-top:8px; border-top:0.5px solid #F2F4F6; align-items:center;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:12px; color:#8B95A1;">참여 1,247명</span>
+          <span style="font-size:11px; color:#E5E8EB;">·</span>
+          <span style="font-size:12px; color:#8B95A1;">댓글 38</span>
+        </div>
+        <span style="font-size:12px; font-weight:700; color:#3182F6;">×1.8</span>
+      </div>
+    </div>
+
+    <div style="background:#fff; border-radius:16px; padding:16px; box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+      <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+        <div style="background:#EBF3FF; border-radius:6px; padding:2px 8px;"><span style="font-size:11px; font-weight:700; color:#3182F6;">#삼성전자</span></div>
+        <span style="font-size:11px; color:#F04452; font-weight:700;">⏱ 1시간 27분</span>
+      </div>
+      <div style="font-size:16px; font-weight:700; margin-bottom:12px;">삼성전자 30만원 돌파할까요?</div>
+      <div style="height:8px; border-radius:4px; overflow:hidden; display:flex; margin-bottom:6px;">
+        <div style="width:38%; background:#F04452;"></div><div style="width:62%; background:#3182F6;"></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+        <span style="font-size:11px; color:#F04452; font-weight:600;">돌파 38%</span>
+        <span style="font-size:11px; color:#3182F6; font-weight:600;">미달 62%</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; padding-top:8px; border-top:0.5px solid #F2F4F6; align-items:center;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:12px; color:#8B95A1;">참여 892명</span>
+          <span style="font-size:11px; color:#E5E8EB;">·</span>
+          <span style="font-size:12px; color:#8B95A1;">댓글 52</span>
+        </div>
+        <span style="font-size:12px; font-weight:700; color:#3182F6;">×2.4</span>
+      </div>
+    </div>
+
+    <div style="background:#fff; border-radius:16px; padding:16px; box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+      <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+        <div style="background:#E5F9F1; border-radius:6px; padding:2px 8px;"><span style="font-size:11px; font-weight:700; color:#00C896;">#KBO</span></div>
+        <span style="font-size:11px; color:#8B95A1; font-weight:700;">⏱ 2일 후 마감</span>
+      </div>
+      <div style="font-size:16px; font-weight:700; margin-bottom:12px;">KIA 또 우승할까요?</div>
+      <div style="height:8px; border-radius:4px; overflow:hidden; display:flex; margin-bottom:6px;">
+        <div style="width:67%; background:#00C896;"></div><div style="width:33%; background:#F04452;"></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+        <span style="font-size:11px; color:#00C896; font-weight:600;">우승 67%</span>
+        <span style="font-size:11px; color:#F04452; font-weight:600;">탈락 33%</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; padding-top:8px; border-top:0.5px solid #F2F4F6; align-items:center;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:12px; color:#8B95A1;">참여 2,103명</span>
+          <span style="font-size:11px; color:#E5E8EB;">·</span>
+          <span style="font-size:12px; color:#8B95A1;">댓글 89</span>
+        </div>
+        <span style="font-size:12px; font-weight:700; color:#3182F6;">×1.5</span>
+      </div>
+    </div>
+
+    <!-- 핫 피드 헤더 -->
+    <div style="margin-top:8px; margin-bottom:4px; display:flex; align-items:center; padding:0 4px;">
+      <div style="display:flex; align-items:center; gap:6px;">
+        <span style="font-size:14px;">🔥</span>
+        <span style="font-size:14px; font-weight:700;">지금 가장 핫한 의견</span>
+      </div>
+    </div>
+
+    <!-- 핫 피드 카드 (토스 스타일) -->
+    <div onclick="goTo(13)" style="background:#fff; border-radius:16px; padding:16px; box-shadow:0 2px 8px rgba(0,0,0,0.04); cursor:pointer;">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+        <div style="width:40px; height:40px; border-radius:50%; background:linear-gradient(135deg,#FFD700,#E8B547); display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0;">👨‍💼</div>
+        <div style="flex:1; min-width:0;">
+          <div style="display:flex; align-items:center; gap:4px; margin-bottom:2px;">
+            <span style="font-size:14px; font-weight:700;">코스피왕_891</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="#3182F6"><path d="M12 2L4 6v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V6l-8-4zm-1 14l-4-4 1.41-1.41L11 13.17l4.59-4.58L17 10l-6 6z"/></svg>
+          </div>
+          <div style="display:flex; align-items:center; gap:4px;">
+            <span style="background:#FFF1E0; color:#FF7A00; font-size:9px; font-weight:700; border-radius:4px; padding:1px 5px;">Lv 58 · 이 판의 기준</span>
+            <span style="font-size:10px; color:#8B95A1;">· 적중률 82%</span>
+          </div>
+        </div>
+        <span style="font-size:11px; color:#8B95A1; flex-shrink:0;">2시간 전</span>
+      </div>
+      <div style="font-size:14px; line-height:1.6; color:#191F28; margin-bottom:12px;">
+        오늘 코스피 하락한다고 봤어요. 미국 고용지표 발표 전엔 항상 관망세가 강해지는데, 거기에 외국인 매도세까지 겹쳤거든요...
+      </div>
+      <div style="display:flex; align-items:center; justify-content:space-between; padding-top:10px; border-top:0.5px solid #F2F4F6;">
+        <div style="display:flex; gap:14px;">
+          <div style="display:flex; align-items:center; gap:4px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#F04452"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            <span style="font-size:12px; color:#F04452; font-weight:600;">142</span>
+          </div>
+        </div>
+        <span style="font-size:12px; color:#3182F6; font-weight:600;">28개 의견 보기 →</span>
+      </div>
+    </div>
+
+    <!-- 스폰서 리그 (하단으로 이동) -->
+    <div onclick="goTo(19)" style="background:linear-gradient(135deg,#003087 0%,#0051A8 100%); border-radius:16px; padding:14px 16px; cursor:pointer; margin-top:6px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+        <div style="display:inline-flex; align-items:center; background:rgba(255,255,255,0.18); border:1px solid rgba(255,255,255,0.3); border-radius:12px; padding:2px 8px;">
+          <span style="font-size:9px; color:white; font-weight:700;">스폰서 리그</span>
+        </div>
+        <span style="font-size:11px; color:#FFD700; font-weight:700;">총상금 3,000만원</span>
+      </div>
+      <div style="font-size:14px; font-weight:700; color:white;">삼성증권 코스피 리그 진행 중</div>
+      <div style="font-size:11px; color:rgba(255,255,255,0.7); margin-top:2px;">Top 100까지 보상 지급</div>
+    </div>
+  </div>
+</div>
+
+${gnb('home')}
+`;
+
+// 4. 폴 예측 (광고 없음)
+SCREEN_TEMPLATES[4] = `
+<div style="display:flex; align-items:center; justify-content:space-between; padding:16px 20px 8px; background:#fff;">
+  ${backBtn}
+  <div style="display:inline-flex; align-items:center; background:#FFF1E0; border-radius:16px; padding:4px 12px;">
+    <span style="font-size:12px; font-weight:700; color:#FF7A00;">#코스피</span>
+  </div>
+  ${bell}
+</div>
+
+<div class="scroll-area" style="background:#fff;">
+  <div style="padding:8px 20px 16px;">
+    <div style="font-size:22px; font-weight:700; line-height:1.4; margin-bottom:6px;">오늘 코스피 종가,<br>전일 대비 상승할까요?</div>
+    <div style="font-size:12px; color:#8B95A1; margin-bottom:6px;">결과 판정: 한국거래소 종가 기준 · 마감 15:30</div>
+    <div style="display:flex; align-items:center; gap:4px;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#F04452" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span style="font-size:12px; font-weight:700; color:#F04452;">3시간 27분 남음</span>
+    </div>
+  </div>
+
+  <div style="margin:0 16px 14px; background:#fff; border-radius:16px; padding:16px; box-shadow:0 2px 8px rgba(0,0,0,0.06); border:0.5px solid #E5E8EB;">
+    <div style="margin-bottom:12px;">
+      <span style="font-size:13px; color:#8B95A1;">지금까지 </span>
+      <span style="font-size:20px; font-weight:700;">1,247명</span>
+      <span style="font-size:13px; color:#8B95A1;">이 예측했어요</span>
+    </div>
+    <div style="height:12px; border-radius:6px; overflow:hidden; display:flex; margin-bottom:8px;">
+      <div style="width:64%; background:#F04452;"></div><div style="width:36%; background:#3182F6;"></div>
+    </div>
+    <div style="display:flex; justify-content:space-between;">
+      <span style="font-size:13px; font-weight:700; color:#F04452;">상승 ▲ 64%</span>
+      <span style="font-size:13px; font-weight:700; color:#3182F6;">하락 ▼ 36%</span>
+    </div>
+  </div>
+
+  <div style="padding:0 16px 6px; display:flex; gap:12px;">
+    <button style="flex:1; height:60px; border-radius:12px; background:white; border:2px solid #E5E8EB; color:#8B95A1; font-size:17px; font-weight:700; cursor:pointer;">상승 ▲</button>
+    <button style="flex:1; height:60px; border-radius:12px; background:#3182F6; border:none; color:white; font-size:17px; font-weight:700; cursor:pointer; box-shadow:0 4px 12px rgba(49,130,246,0.4);">하락 ▼ ✓</button>
+  </div>
+  <div style="text-align:center; margin:6px 0 14px;">
+    <span style="font-size:11px; color:#3182F6; font-weight:600;">소수파 ×1.8 배당 ✨</span>
+  </div>
+
+  <div style="margin:0 16px 14px; background:white; border-radius:14px; padding:14px; border:0.5px solid #E5E8EB;">
+    <div style="font-size:12px; color:#8B95A1; margin-bottom:10px;">예측에 걸 예측력</div>
+    <div style="text-align:center; margin-bottom:12px;">
+      <span style="font-size:36px; font-weight:700; color:#3182F6;">100</span>
+      <span style="font-size:18px; font-weight:700; color:#3182F6;">점</span>
+    </div>
+    <div style="position:relative;">
+      <div style="height:5px; background:#F2F4F6; border-radius:3px;">
+        <div style="height:100%; width:67%; background:#3182F6; border-radius:3px;"></div>
+      </div>
+      <div style="position:absolute; top:-7px; left:65%; width:18px; height:18px; border-radius:50%; background:#3182F6; border:2px solid white;"></div>
+    </div>
+  </div>
+
+  <div style="margin:0 16px 18px; background:#EBF3FF; border-radius:12px; padding:14px;">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span style="font-size:13px; color:#8B95A1;">예상 회수</span>
+      <span style="font-size:22px; font-weight:700; color:#3182F6;">+180점</span>
+    </div>
+  </div>
+
+  <!-- 코멘트 -->
+  <div style="margin:0 16px 14px;">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+      <span style="font-size:14px; font-weight:700;">의견 28</span>
+      <span style="font-size:12px; color:#191F28; font-weight:600;">적중률 순 ▼</span>
+    </div>
+
+    <div style="background:#F2F4F6; border-radius:14px; padding:10px 12px; margin-bottom:12px; display:flex; align-items:center; gap:10px;">
+      <div style="width:32px; height:32px; border-radius:50%; background:linear-gradient(135deg,#3182F6,#1A5FCC); display:flex; align-items:center; justify-content:center;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </div>
+      <input type="text" placeholder="내 의견 작성하면 +3점" style="flex:1; border:none; background:transparent; font-size:13px; outline:none;"/>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3182F6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </div>
+
+    <!-- 의견 1: 코스피왕_891 (적중률 82%) -->
+    <div style="padding:12px 0; border-bottom:0.5px solid #F2F4F6;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
+        <div style="width:28px; height:28px; border-radius:50%; background:linear-gradient(135deg,#FFD700,#E8B547); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+          <span style="font-size:11px; font-weight:700; color:#7A5800;">코</span>
+        </div>
+        <span style="font-size:13px; font-weight:700;">코스피왕_891</span>
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="#3182F6"><path d="M12 2L4 6v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V6l-8-4zm-1 14l-4-4 1.41-1.41L11 13.17l4.59-4.58L17 10l-6 6z"/></svg>
+        <span style="background:#EBF3FF; color:#3182F6; font-size:9px; font-weight:700; border-radius:4px; padding:2px 6px;">하락 ▼ 예측</span>
+        <span style="background:#FFF1E0; color:#FF7A00; font-size:9px; font-weight:700; border-radius:4px; padding:2px 6px;">적중률 82%</span>
+        <span style="font-size:10px; color:#8B95A1; margin-left:auto;">12분 전</span>
+      </div>
+      <div style="font-size:13px; line-height:1.5; padding-left:36px; margin-bottom:6px;">미국 고용지표 발표 전 관망세 + 외국인 매도세. 하락 가능성 높다고 봅니다.</div>
+      <div style="display:flex; gap:14px; padding-left:36px;">
+        <span style="font-size:11px; color:#F04452;">❤ 47</span>
+        <span style="font-size:11px; color:#8B95A1;">댓글 8</span>
+      </div>
+    </div>
+
+    <!-- 의견 2: 시장보는사람 (적중률 79%) -->
+    <div style="padding:12px 0; border-bottom:0.5px solid #F2F4F6;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
+        <div style="width:28px; height:28px; border-radius:50%; background:#C9DDF5; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+          <span style="font-size:11px; font-weight:700; color:#3182F6;">시</span>
+        </div>
+        <span style="font-size:13px; font-weight:700;">시장보는사람</span>
+        <span style="background:#FFE5E5; color:#F04452; font-size:9px; font-weight:700; border-radius:4px; padding:2px 6px;">상승 ▲ 예측</span>
+        <span style="background:#FFF1E0; color:#FF7A00; font-size:9px; font-weight:700; border-radius:4px; padding:2px 6px;">적중률 79%</span>
+        <span style="font-size:10px; color:#8B95A1; margin-left:auto;">25분 전</span>
+      </div>
+      <div style="font-size:13px; line-height:1.5; padding-left:36px; margin-bottom:6px;">기관 매수세 강해요. 어제 종가 기준 +0.3%면 충분히 반등 가능. 상승 베팅합니다.</div>
+      <div style="display:flex; gap:14px; padding-left:36px;">
+        <span style="font-size:11px; color:#F04452;">❤ 32</span>
+        <span style="font-size:11px; color:#8B95A1;">댓글 5</span>
+      </div>
+    </div>
+
+    <!-- 의견 3: 차트마스터 (적중률 76%) -->
+    <div style="padding:12px 0; border-bottom:0.5px solid #F2F4F6;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
+        <div style="width:28px; height:28px; border-radius:50%; background:#FFE5C7; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+          <span style="font-size:11px; font-weight:700; color:#FF7A00;">차</span>
+        </div>
+        <span style="font-size:13px; font-weight:700;">차트마스터</span>
+        <span style="background:#EBF3FF; color:#3182F6; font-size:9px; font-weight:700; border-radius:4px; padding:2px 6px;">하락 ▼ 예측</span>
+        <span style="background:#FFF1E0; color:#FF7A00; font-size:9px; font-weight:700; border-radius:4px; padding:2px 6px;">적중률 76%</span>
+        <span style="font-size:10px; color:#8B95A1; margin-left:auto;">38분 전</span>
+      </div>
+      <div style="font-size:13px; line-height:1.5; padding-left:36px; margin-bottom:6px;">차트상 5일 이평선 깨졌고 거래량 감소. 추세 전환 신호. 반등하려면 시간이 필요해요.</div>
+      <div style="display:flex; gap:14px; padding-left:36px;">
+        <span style="font-size:11px; color:#F04452;">❤ 28</span>
+        <span style="font-size:11px; color:#8B95A1;">댓글 12</span>
+      </div>
+    </div>
+
+    <div style="text-align:center; padding:14px 0 4px;">
+      <span style="font-size:13px; color:#3182F6; font-weight:700; cursor:pointer;">의견 더보기 (25개) →</span>
+    </div>
+  </div>
+</div>
+
+<div style="padding:12px 16px 16px; background:#fff; border-top:1px solid #E5E8EB;">
+  <button class="btn-primary" onclick="goNext()">예측 확정하기</button>
+</div>
+`;
+
+// 5. 예측 확정 (대기 화면)
+SCREEN_TEMPLATES[5] = `
+<div style="background:#fff; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:40px 24px; text-align:center; position:relative;">
+  ${confettiHTML}
+  <div class="celebrate-anim" style="width:120px; height:120px; border-radius:50%; background:#EBF3FF; display:flex; align-items:center; justify-content:center; margin-bottom:24px;">
+    <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#3182F6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg>
+  </div>
+
+  <div style="font-size:28px; font-weight:700; margin-bottom:8px;">예측 완료!</div>
+  <div style="font-size:14px; color:#8B95A1; margin-bottom:32px; line-height:1.6;">15:30 마감 후 결과가 공개돼요<br>지금까지의 예측 평판을 응원합니다</div>
+
+  <div style="background:#F2F4F6; border-radius:16px; padding:20px; width:100%; margin-bottom:16px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:12px; border-bottom:0.5px solid #E5E8EB;">
+      <span style="font-size:12px; color:#8B95A1;">내 예측</span>
+      <span style="font-size:13px; font-weight:700; color:#3182F6;">하락 ▼ · 100점</span>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; padding-top:12px;">
+      <span style="font-size:12px; color:#8B95A1;">적중 시 회수</span>
+      <span style="font-size:18px; font-weight:700; color:#00C896;">+180점</span>
+    </div>
+  </div>
+</div>
+
+<div style="padding:12px 20px 16px; background:#fff; border-top:1px solid #E5E8EB;">
+  <button class="btn-primary" onclick="adNextStep=7; goNext();">결과 확인하기 →</button>
+  <div style="text-align:center; margin-top:8px;">
+    <span style="font-size:11px; color:#8B95A1;">결과 확인 시 5초 광고가 노출돼요</span>
+  </div>
+</div>
+`;
+
+// 6. 광고 노출 (5초 카운트다운)
+SCREEN_TEMPLATES[6] = `
+<div style="background:#fff; flex:1; display:flex; flex-direction:column; padding:0;">
+
+  <div style="display:flex; align-items:center; justify-content:space-between; padding:16px 20px;">
+    <div style="display:inline-flex; align-items:center; gap:6px; background:#F2F4F6; border-radius:16px; padding:5px 12px;">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8B95A1" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+      <span style="font-size:11px; font-weight:600; color:#8B95A1;">광고</span>
+    </div>
+    <div class="countdown-anim" style="display:inline-flex; align-items:center; gap:6px; background:#191F28; border-radius:16px; padding:5px 12px;">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span style="font-size:12px; font-weight:700; color:white;">5초 후 결과 공개</span>
+    </div>
+  </div>
+
+  <div class="celebrate-anim" style="margin:8px 20px 24px; aspect-ratio:1; border-radius:24px; background:linear-gradient(135deg,#2056C2 0%,#1A4FB8 100%); position:relative; overflow:hidden; box-shadow:0 12px 32px rgba(32,86,194,0.25);">
+    <div style="position:absolute; top:18%; left:14%; width:64px; height:64px; border-radius:50%; background:white; box-shadow:0 8px 20px rgba(0,0,0,0.15); display:flex; align-items:center; justify-content:center; animation:float1 3s infinite;">
+      <div style="font-size:11px; font-weight:700; color:#00704A;">★Bucks</div>
+    </div>
+    <div style="position:absolute; top:8%; left:42%; width:56px; height:56px; border-radius:50%; background:white; box-shadow:0 8px 20px rgba(0,0,0,0.15); display:flex; align-items:center; justify-content:center; animation:float2 3.5s infinite;">
+      <div style="font-size:10px; font-weight:700; color:#FF1B6D;">CJ</div>
+    </div>
+    <div style="position:absolute; top:16%; right:8%; width:60px; height:60px; border-radius:50%; background:white; box-shadow:0 8px 20px rgba(0,0,0,0.15); display:flex; align-items:center; justify-content:center; animation:float3 2.8s infinite; padding:6px; text-align:center;">
+      <div style="font-size:9px; font-weight:700; color:#2AC1BC; line-height:1.1;">배달의<br>민족</div>
+    </div>
+    <div style="position:absolute; bottom:22%; left:12%; width:60px; height:60px; border-radius:50%; background:white; box-shadow:0 8px 20px rgba(0,0,0,0.15); display:flex; align-items:center; justify-content:center; animation:float4 3.2s infinite;">
+      <div style="font-size:13px; font-weight:700; color:#762491;">CU</div>
+    </div>
+    <div style="position:absolute; bottom:18%; right:12%; width:56px; height:56px; border-radius:50%; background:white; box-shadow:0 8px 20px rgba(0,0,0,0.15); display:flex; align-items:center; justify-content:center; animation:float5 3.4s infinite;">
+      <div style="font-size:12px; font-weight:700; color:#00B6D6;">GS25</div>
+    </div>
+    <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%) rotate(-8deg); background:white; border-radius:14px; padding:22px 26px; box-shadow:0 12px 30px rgba(0,0,0,0.2); width:70%;">
+      <div style="font-size:14px; font-weight:700; color:#191F28; text-align:center; margin-bottom:4px;">100% 즉시지급</div>
+      <div style="font-size:32px; font-weight:900; color:#191F28; text-align:center; line-height:1;">11,000<span style="font-size:18px;">원</span></div>
+      <div style="font-size:18px; font-weight:900; color:#191F28; text-align:center; letter-spacing:4px; margin-top:4px;">COUPON</div>
+    </div>
+  </div>
+
+  <div class="slide-anim" style="padding:0 24px; text-align:center;">
+    <div style="font-size:22px; font-weight:700; line-height:1.4; margin-bottom:8px;">쉿! 우리카드 회원님 한정<br>마트 & 배달 쿠폰 혜택</div>
+    <div style="font-size:14px; color:#8B95A1;">우리카드 쓴다면 조회하기</div>
+  </div>
+
+  <div style="margin-top:auto; padding:24px 20px 32px;">
+    <button class="btn-primary" onclick="goTo(adNextStep); adNextStep=7;">결과 보기 →</button>
+    <div style="text-align:center; margin-top:12px;">
+      <span onclick="goTo(10); adNextStep=7;" style="font-size:12px; color:#8B95A1; cursor:pointer; text-decoration:underline;">💡 미적중 시나리오 보기</span>
+    </div>
+  </div>
+</div>
+`;
+
+window.SCREEN_TEMPLATES = SCREEN_TEMPLATES;
+window.gnb = gnb;
+window.bell = bell;
+window.backBtn = backBtn;
+window.confettiHTML = confettiHTML;
+
+</script>
+<script>
+// 폴마켓 화면 정의 - Part 2 (7~12)
+
+// 7. 결과 발표 (적중)
+window.SCREEN_TEMPLATES[7] = `
+<div style="background:#fff; flex:1; display:flex; flex-direction:column; position:relative; overflow:hidden;">
+  ${window.confettiHTML}
+
+  <div style="display:flex; align-items:center; justify-content:space-between; padding:16px 20px 8px;">
+    ${window.backBtn}
+    <span style="font-size:18px; font-weight:700;">결과 발표</span>
+    ${window.bell}
+  </div>
+
+  <div class="celebrate-anim" style="padding:24px 20px 0; display:flex; flex-direction:column; align-items:center;">
+    <div style="position:relative; width:100px; height:100px; margin-bottom:16px;">
+      <div style="position:absolute; inset:0; border-radius:50%; background:#E5F9F1;"></div>
+      <div style="position:absolute; inset:12px; border-radius:50%; background:#00C896; display:flex; align-items:center; justify-content:center;">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg>
+      </div>
+      <div style="position:absolute; top:-8px; right:0; font-size:22px;">✨</div>
+      <div style="position:absolute; top:10px; left:-10px; font-size:18px;">🎉</div>
+    </div>
+    <div style="font-size:40px; font-weight:700; color:#00C896; line-height:1;">적중!</div>
+    <div style="font-size:13px; color:#8B95A1; margin-top:6px;">정답: 하락 ▼ · 소수파 적중</div>
+  </div>
+
+  <div class="slide-anim" style="margin:20px 20px 14px; background:white; border:2px solid #00C896; border-radius:20px; padding:20px; box-shadow:0 8px 24px rgba(0,200,150,0.15); text-align:center;">
+    <div style="font-size:12px; color:#8B95A1; margin-bottom:6px;">예측력 회수</div>
+    <div style="display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:4px;">
+      <span style="font-size:18px; color:#8B95A1;">500</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8B95A1" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      <span style="font-size:36px; font-weight:700; color:#00C896;">680</span>
+    </div>
+    <div style="font-size:16px; font-weight:700; color:#00C896;">+180점 회수 🚀</div>
+  </div>
+
+  <div style="margin:0 20px 14px; display:grid; grid-template-columns:repeat(3,1fr); gap:8px;">
+    <div style="background:#E5F9F1; border-radius:12px; padding:12px 6px; text-align:center;">
+      <div style="font-size:10px; color:#8B95A1; margin-bottom:2px;">적중률</div>
+      <div style="font-size:20px; font-weight:700; color:#00C896;">73%</div>
+      <div style="font-size:9px; color:#00C896; font-weight:600;">+2%p ↑</div>
+    </div>
+    <div style="background:#EBF3FF; border-radius:12px; padding:12px 6px; text-align:center;">
+      <div style="font-size:10px; color:#8B95A1; margin-bottom:2px;">예측력</div>
+      <div style="font-size:20px; font-weight:700; color:#3182F6;">+180</div>
+      <div style="font-size:9px; color:#8B95A1;">소수파!</div>
+    </div>
+    <div style="background:#FFF1E0; border-radius:12px; padding:12px 6px; text-align:center;">
+      <div style="font-size:10px; color:#8B95A1; margin-bottom:2px;">최장 연승</div>
+      <div style="font-size:20px; font-weight:700; color:#FF7A00;">4연승</div>
+      <div style="font-size:9px;">🔥</div>
+    </div>
+  </div>
+
+  <div onclick="goTo(8)" style="margin:0 20px 16px; background:#F2F4F6; border-radius:14px; padding:14px 16px; display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
+    <div>
+      <div style="font-size:11px; color:#8B95A1; margin-bottom:2px;">리그 순위 변동</div>
+      <div style="font-size:16px; font-weight:700; color:#00C896;">28위 → 22위 ▲6</div>
+    </div>
+    <div style="background:white; border-radius:8px; padding:6px 10px;">
+      <span style="font-size:11px; font-weight:700; color:#3182F6;">리그 확인 →</span>
+    </div>
+  </div>
+</div>
+
+<div style="padding:12px 20px 16px;">
+  <button class="btn-primary" onclick="goTo(9)">자랑하기 ✨</button>
+  <div style="text-align:center; margin-top:10px; display:flex; align-items:center; justify-content:center; gap:14px;">
+    <span onclick="goTo(11)" style="font-size:13px; color:#3182F6; cursor:pointer; font-weight:600;">전체 결과 보기 →</span>
+    <span style="font-size:11px; color:#E5E8EB;">|</span>
+    <span onclick="goTo(3)" style="font-size:13px; color:#8B95A1; cursor:pointer;">다음 폴 보러가기</span>
+  </div>
+</div>
+${window.gnb('home')}
+`;
+
+// 8. 리그 갱신
+window.SCREEN_TEMPLATES[8] = `
+<div style="background:linear-gradient(180deg,#E5F9F1 0%,#fff 60%); flex:1; display:flex; flex-direction:column; position:relative; overflow:hidden;">
+  ${window.confettiHTML}
+
+  <div style="padding:60px 20px 0; text-align:center;">
+    <div class="celebrate-anim" style="font-size:56px; margin-bottom:12px;">🚀</div>
+    <div style="font-size:14px; color:#00C896; font-weight:700; letter-spacing:1px; margin-bottom:6px;">RANKING UP</div>
+    <div style="font-size:32px; font-weight:700; line-height:1.2;">리그 순위가<br>크게 올랐어요!</div>
+  </div>
+
+  <div class="slide-anim" style="margin:32px 20px 0; background:white; border-radius:20px; padding:24px; box-shadow:0 8px 24px rgba(0,200,150,0.15);">
+    <div style="text-align:center;">
+      <div style="font-size:11px; color:#8B95A1; margin-bottom:8px;">코스피 1부 리그</div>
+      <div style="display:flex; align-items:center; justify-content:center; gap:14px;">
+        <div style="text-align:center;">
+          <div style="font-size:36px; font-weight:700; color:#8B95A1; line-height:1;">28<span style="font-size:18px;">위</span></div>
+          <div style="font-size:10px; color:#F04452; margin-top:4px;">강등권</div>
+        </div>
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#00C896" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        <div style="text-align:center;">
+          <div style="font-size:48px; font-weight:700; color:#00C896; line-height:1;">3<span style="font-size:24px;">위</span></div>
+          <div style="font-size:11px; color:#00C896; font-weight:700; margin-top:4px;">▲ 25 점프</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-anim" style="margin:14px 20px 0; background:#FFF1E0; border-radius:14px; padding:14px 16px; display:flex; align-items:center; gap:10px;">
+    <div style="font-size:24px;">🏆</div>
+    <div>
+      <div style="font-size:14px; font-weight:700; color:#191F28;">승급권 진입!</div>
+      <div style="font-size:11px; color:#8B95A1;">시즌 종료 시 챔피언스 리그 승급 가능</div>
+    </div>
+  </div>
+
+  <div class="slide-anim" style="margin:14px 20px 0; background:white; border-radius:14px; padding:14px 16px; box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+    <div style="font-size:11px; color:#8B95A1; margin-bottom:8px;">TOP 3</div>
+    <div style="display:flex; flex-direction:column; gap:6px;">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <div style="width:22px; height:22px; border-radius:50%; background:#FFD700; display:flex; align-items:center; justify-content:center;">
+          <span style="font-size:10px; font-weight:700; color:#7A5800;">1</span>
+        </div>
+        <span style="flex:1; font-size:12px;">코스피왕_891</span>
+        <span style="font-size:12px; font-weight:700;">1,247점</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <div style="width:22px; height:22px; border-radius:50%; background:#C0C0C0; display:flex; align-items:center; justify-content:center;">
+          <span style="font-size:10px; font-weight:700; color:white;">2</span>
+        </div>
+        <span style="flex:1; font-size:12px;">시장보는사람</span>
+        <span style="font-size:12px; font-weight:700;">1,180점</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; padding:6px; background:#E5F9F1; border-radius:8px;">
+        <div style="width:22px; height:22px; border-radius:50%; background:#00C896; display:flex; align-items:center; justify-content:center;">
+          <span style="font-size:10px; font-weight:700; color:white;">3</span>
+        </div>
+        <span style="flex:1; font-size:12px; font-weight:700;">코스피_3847 (나)</span>
+        <span style="font-size:12px; font-weight:700; color:#00C896;">680점</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="padding:12px 20px 16px; background:#fff; border-top:1px solid #E5E8EB;">
+  <button class="btn-primary" onclick="goTo(23)">자랑하기 →</button>
+</div>
+${window.gnb('league')}
+`;
+
+// 9. 자랑 공유
+window.SCREEN_TEMPLATES[9] = `
+<div style="display:flex; align-items:center; justify-content:space-between; padding:16px 20px 8px; background:#fff;">
+  ${window.backBtn}
+  <span style="font-size:18px; font-weight:700;">자랑하기</span>
+  <div style="width:32px;"></div>
+</div>
+
+<div class="scroll-area" style="background:#fff;">
+  <div style="padding:24px 20px;">
+    <div class="celebrate-anim glow-blue" style="background:linear-gradient(135deg,#3182F6 0%,#1A5FCC 100%); border-radius:24px; padding:32px 24px; text-align:center; color:white;">
+      <div style="font-size:14px; opacity:0.85; margin-bottom:8px; letter-spacing:1px;">POLLMARKET RESULT</div>
+      <div style="font-size:18px; font-weight:700; margin-bottom:24px; line-height:1.4;">오늘 코스피<br>'하락' 적중!</div>
+
+      <div style="display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:20px;">
+        <div style="background:rgba(255,255,255,0.2); border-radius:8px; padding:4px 12px;">
+          <span style="font-size:13px; font-weight:700;">소수파 ×1.8</span>
+        </div>
+      </div>
+
+      <div style="font-size:64px; font-weight:700; line-height:1; margin-bottom:8px;">+180점</div>
+      <div style="font-size:14px; opacity:0.9;">예측력 회수</div>
+
+      <div style="margin-top:24px; padding-top:24px; border-top:1px solid rgba(255,255,255,0.2);">
+        <div style="display:flex; align-items:center; justify-content:center; gap:12px; margin-bottom:8px;">
+          <div style="width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg,#3182F6,#1A5FCC); border:2px solid white; display:flex; align-items:center; justify-content:center;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <div style="text-align:left;">
+            <div style="font-size:12px; font-weight:700;">코스피_3847</div>
+            <div style="font-size:10px; opacity:0.85;">Lv 12 · 판단의 눈 · 4연승 🔥</div>
+          </div>
+        </div>
+        <div style="font-size:10px; opacity:0.7; margin-top:8px;">pollmarket.app</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="padding:0 20px 16px;">
+    <div style="font-size:13px; font-weight:700; margin-bottom:12px;">어디로 공유할까요?</div>
+    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:10px;">
+      <div style="text-align:center; cursor:pointer;">
+        <div style="width:56px; height:56px; border-radius:16px; background:#FEE500; display:flex; align-items:center; justify-content:center; margin:0 auto 6px; font-size:24px;">💬</div>
+        <div style="font-size:11px;">카톡</div>
+      </div>
+      <div style="text-align:center; cursor:pointer;">
+        <div style="width:56px; height:56px; border-radius:16px; background:linear-gradient(135deg,#FFE066,#FF7A6B,#C13584); display:flex; align-items:center; justify-content:center; margin:0 auto 6px; font-size:24px; color:white;">📷</div>
+        <div style="font-size:11px;">인스타</div>
+      </div>
+      <div style="text-align:center; cursor:pointer;">
+        <div style="width:56px; height:56px; border-radius:16px; background:#191F28; display:flex; align-items:center; justify-content:center; margin:0 auto 6px; color:white; font-size:22px; font-weight:700;">𝕏</div>
+        <div style="font-size:11px;">X</div>
+      </div>
+      <div style="text-align:center; cursor:pointer;">
+        <div style="width:56px; height:56px; border-radius:16px; background:#F2F4F6; display:flex; align-items:center; justify-content:center; margin:0 auto 6px;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#191F28" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </div>
+        <div style="font-size:11px;">링크</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="padding:12px 20px 16px; background:#fff; border-top:1px solid #E5E8EB;">
+  <button class="btn-primary" onclick="goTo(3)">홈으로</button>
+</div>
+`;
+
+// 10. 미적중 결과
+window.SCREEN_TEMPLATES[10] = `
+<div style="background:#fff; flex:1; display:flex; flex-direction:column;">
+  <div style="padding:60px 20px 16px; display:flex; flex-direction:column; align-items:center;">
+    <div class="celebrate-anim" style="width:80px; height:80px; border-radius:50%; background:#F2F4F6; display:flex; align-items:center; justify-content:center; margin-bottom:14px;">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#8B95A1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </div>
+    <div style="font-size:22px; font-weight:700; margin-bottom:4px;">아깝게 빗나갔어요</div>
+    <div style="font-size:13px; color:#8B95A1;">정답: <span style="color:#191F28; font-weight:600;">상승 ▲</span></div>
+  </div>
+
+  <div class="slide-anim glow-blue" style="margin:24px 20px 16px; background:linear-gradient(135deg,#3182F6 0%,#1A5FCC 100%); border-radius:24px; padding:28px 24px; box-shadow:0 12px 32px rgba(49,130,246,0.3);">
+    <div style="text-align:center; margin-bottom:16px;">
+      <div style="font-size:14px; color:rgba(255,255,255,0.85); margin-bottom:8px;">다음 폴에서</div>
+      <div style="font-size:22px; font-weight:700; color:white; line-height:1.3;">바로 따라잡을 수 있어요</div>
+    </div>
+    <div class="scale-num-anim" style="text-align:center; margin-bottom:20px;">
+      <div style="display:flex; align-items:baseline; justify-content:center; gap:4px;">
+        <span style="font-size:28px; font-weight:700; color:white;">최대</span>
+        <span style="font-size:64px; font-weight:700; color:white; line-height:1; margin:0 4px;">+240</span>
+        <span style="font-size:28px; font-weight:700; color:white;">점</span>
+      </div>
+    </div>
+    <div style="background:rgba(255,255,255,0.18); border-radius:12px; padding:14px 16px;">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <span style="font-size:14px; font-weight:700; color:white;">삼성전자 30만원 돌파?</span>
+        <span style="font-size:12px; color:white; font-weight:700;">⏱ 1시간 27분</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="padding:12px 20px 16px;">
+  <button class="btn-primary" onclick="goTo(3)" style="display:flex; align-items:center; justify-content:center; gap:6px;">
+    바로 도전하기
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+  </button>
+  <div style="text-align:center; margin-top:12px; display:flex; align-items:center; justify-content:center; gap:14px;">
+    <span onclick="goTo(11)" style="font-size:13px; color:#3182F6; cursor:pointer; font-weight:600;">전체 결과 보기 →</span>
+    <span style="font-size:11px; color:#E5E8EB;">|</span>
+    <span onclick="goTo(3)" style="font-size:13px; color:#8B95A1; cursor:pointer;">홈으로 돌아가기</span>
+  </div>
+</div>
+${window.gnb('home')}
+`;
+
+// 11. 폴 결과 공개
+window.SCREEN_TEMPLATES[11] = `
+<div style="display:flex; align-items:center; justify-content:space-between; padding:16px 20px 8px; background:#fff;">
+  ${window.backBtn}
+  <span style="font-size:18px; font-weight:700;">폴 결과</span>
+  ${window.bell}
+</div>
+
+<div class="scroll-area">
+  <div style="background:white; padding:20px;">
+    <div style="display:inline-block; background:#FFF1E0; border-radius:6px; padding:2px 8px; margin-bottom:8px;">
+      <span style="font-size:11px; font-weight:700; color:#FF7A00;">#코스피</span>
+    </div>
+    <div style="font-size:18px; font-weight:700; line-height:1.4; margin-bottom:8px;">오늘 코스피 종가, 전일 대비 상승할까요?</div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <div style="display:inline-flex; align-items:center; gap:4px; background:#E5F9F1; border-radius:6px; padding:3px 8px;">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#00C896" stroke-width="3"><polyline points="20,6 9,17 4,12"/></svg>
+        <span style="font-size:11px; font-weight:700; color:#00C896;">결과 공개</span>
+      </div>
+      <span style="font-size:11px; color:#8B95A1;">15:30 마감</span>
+    </div>
+  </div>
+
+  <div class="card slide-anim" style="margin:12px 16px 0; background:linear-gradient(135deg,#3182F6,#1A5FCC); color:white; border-radius:16px;">
+    <div style="text-align:center; padding:8px 0;">
+      <div style="font-size:13px; opacity:0.85; margin-bottom:8px;">정답</div>
+      <div style="font-size:40px; font-weight:700; line-height:1;">하락 ▼</div>
+      <div style="font-size:13px; opacity:0.9; margin-top:8px;">코스피 종가 -0.42%</div>
+    </div>
+  </div>
+
+  <div class="card slide-anim" style="margin:12px 16px 0;">
+    <div style="font-size:13px; font-weight:700; margin-bottom:14px;">예측 분포</div>
+    <div style="margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+        <span style="font-size:12px; color:#F04452; font-weight:700;">상승 ▲</span>
+        <span style="font-size:12px; color:#F04452; font-weight:700;">64% · 444명</span>
+      </div>
+      <div style="height:10px; background:#F2F4F6; border-radius:5px; overflow:hidden;">
+        <div style="width:64%; height:100%; background:#F04452;"></div>
+      </div>
+    </div>
+    <div>
+      <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span style="font-size:12px; color:#3182F6; font-weight:700;">하락 ▼</span>
+          <span style="background:#3182F6; color:white; font-size:9px; font-weight:700; border-radius:4px; padding:1px 5px;">정답</span>
+        </div>
+        <span style="font-size:12px; color:#3182F6; font-weight:700;">36% · 803명</span>
+      </div>
+      <div style="height:10px; background:#F2F4F6; border-radius:5px; overflow:hidden;">
+        <div style="width:36%; height:100%; background:#3182F6;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card slide-anim" style="margin:12px 16px 0; background:#EBF3FF; border-radius:16px;">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <div style="font-size:24px;">🎯</div>
+      <div style="flex:1;">
+        <div style="font-size:13px; font-weight:700; color:#3182F6;">소수파 보너스 적용!</div>
+        <div style="font-size:11px; color:#8B95A1; margin-top:2px;">803명만 적중 → ×1.8 배당</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin:12px 16px;">
+    <div style="font-size:13px; font-weight:700; margin-bottom:10px;">상위 적중자</div>
+    <div class="card" style="padding:0;">
+      <div style="display:flex; align-items:center; gap:10px; padding:12px; border-bottom:0.5px solid #F2F4F6;">
+        <div style="width:32px; height:32px; border-radius:50%; background:linear-gradient(135deg,#FFD700,#E8B547); display:flex; align-items:center; justify-content:center;">
+          <span style="font-size:13px; font-weight:700; color:#7A5800;">코</span>
+        </div>
+        <div style="flex:1;">
+          <div style="font-size:13px; font-weight:700;">코스피왕_891</div>
+          <div style="font-size:10px; color:#8B95A1;">Lv 58 · 적중률 82%</div>
+        </div>
+        <span style="font-size:13px; font-weight:700; color:#00C896;">+450점</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px; padding:12px;">
+        <div style="width:32px; height:32px; border-radius:50%; background:#EBF3FF; display:flex; align-items:center; justify-content:center;">
+          <span style="font-size:13px; font-weight:700; color:#3182F6;">코</span>
+        </div>
+        <div style="flex:1;">
+          <div style="font-size:13px; font-weight:700;">코스피_3847 (나)</div>
+          <div style="font-size:10px; color:#8B95A1;">Lv 12 · 적중률 73%</div>
+        </div>
+        <span style="font-size:13px; font-weight:700; color:#00C896;">+180점</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="padding:12px 20px 16px; background:#fff; border-top:1px solid #E5E8EB;">
+  <button class="btn-primary" onclick="goTo(8)">내 리그 순위 변동 보기 →</button>
+  <div style="text-align:center; margin-top:10px;">
+    <span onclick="goTo(3)" style="font-size:13px; color:#8B95A1; cursor:pointer;">홈으로 돌아가기</span>
+  </div>
+</div>
+${window.gnb('home')}
+`;
+
+// 12. 30명 리그 메인
+window.SCREEN_TEMPLATES[12] = `
+<div style="display:flex; align-items:center; justify-content:space-between; padding:16px 20px 8px; background:#fff;">
+  ${window.backBtn}
+  <span style="font-size:18px; font-weight:700;">코스피 1부 리그</span>
+  ${window.bell}
+</div>
+
+<div class="scroll-area">
+  <div onclick="goTo(17)" style="margin:12px 16px 0; background:linear-gradient(135deg,#3182F6,#1A5FCC); border-radius:16px; padding:16px; color:white; cursor:pointer; position:relative;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px;">
+      <span style="font-size:24px; font-weight:700;">Season 12</span>
+      <span style="font-size:12px; opacity:0.85;">마감까지 3일 14시간</span>
+    </div>
+    <div style="height:5px; background:rgba(255,255,255,0.3); border-radius:3px; overflow:hidden; margin-bottom:10px;">
+      <div style="width:60%; height:100%; background:white;"></div>
+    </div>
+    <div style="display:flex; align-items:center; justify-content:space-between; padding-top:8px; border-top:1px solid rgba(255,255,255,0.2);">
+      <span style="font-size:11px; color:rgba(255,255,255,0.85);">🏆 시즌 종료 시 결과 미리보기</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+    </div>
+  </div>
+
+  <div style="margin:14px 16px 0;">
+    <div style="font-size:14px; font-weight:700; margin-bottom:14px;">TOP 3</div>
+    <div style="display:flex; align-items:flex-end; justify-content:center; gap:10px; padding:0 4px;">
+      <div style="flex:1; text-align:center;">
+        <div style="width:60px; height:60px; border-radius:50%; background:#C0C0C0; margin:0 auto 6px; display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:700; color:white;">시</div>
+        <div style="font-size:11px; font-weight:700; margin-bottom:4px;">2</div>
+        <div style="font-size:11px;">시장보는사람</div>
+        <div style="background:#F2F4F6; border-radius:8px; padding:10px 6px; margin-top:8px;">
+          <div style="font-size:13px; font-weight:700;">1,180점</div>
+        </div>
+      </div>
+      <div style="flex:1; text-align:center;">
+        <div style="font-size:24px; margin-bottom:4px;">👑</div>
+        <div style="width:72px; height:72px; border-radius:50%; background:#FFD700; margin:0 auto 6px; display:flex; align-items:center; justify-content:center; font-size:32px; font-weight:700; color:#7A5800;">코</div>
+        <div style="font-size:13px; font-weight:700; margin-bottom:4px;">1</div>
+        <div style="font-size:12px; font-weight:700;">코스피왕_891</div>
+        <div style="background:#FFF1E0; border-radius:8px; padding:14px 6px; margin-top:8px;">
+          <div style="font-size:16px; font-weight:700; color:#7A5800;">1,247점</div>
+        </div>
+      </div>
+      <div style="flex:1; text-align:center;">
+        <div style="width:60px; height:60px; border-radius:50%; background:#C97E5C; margin:0 auto 6px; display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:700; color:white;">차</div>
+        <div style="font-size:11px; font-weight:700; margin-bottom:4px;">3</div>
+        <div style="font-size:11px;">차트마스터</div>
+        <div style="background:#F2F4F6; border-radius:8px; padding:8px 6px; margin-top:8px;">
+          <div style="font-size:13px; font-weight:700;">1,090점</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-anim" style="margin:14px 16px 0; background:#EBF3FF; border:2px solid #3182F6; border-radius:16px; padding:14px 16px;">
+    <div style="display:flex; align-items:center; justify-content:space-between;">
+      <div>
+        <div style="font-size:11px; color:#3182F6; font-weight:700; margin-bottom:2px;">내 순위</div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:32px; font-weight:700; color:#F04452;">28위</span>
+          <div>
+            <div style="font-size:13px; font-weight:700;">코스피_3847</div>
+            <div style="display:inline-block; background:#3182F6; color:white; font-size:9px; font-weight:700; border-radius:4px; padding:1px 5px; margin-top:2px;">Lv 12 · 판단의 눈</div>
+          </div>
+        </div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:11px; color:#8B95A1;">71%</div>
+        <div style="font-size:18px; font-weight:700;">500점</div>
+      </div>
+    </div>
+    <div style="background:#FFF5F5; border-radius:8px; padding:6px 10px; margin-top:10px; text-align:center;">
+      <span style="font-size:11px; color:#F04452; font-weight:700;">⚠️ 강등권 진입 (21~30위 강등)</span>
+    </div>
+  </div>
+
+  <!-- 마감 임박 · 점수 회수 기회 (가로 슬라이드) -->
+  <div style="margin:18px 16px 0;">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+      <span style="font-size:14px; font-weight:700;">⏱ 마감 임박 · 점수 회수 기회</span>
+    </div>
+
+    <div style="display:flex; gap:10px; overflow-x:auto; padding-bottom:8px; margin:0 -16px; padding-left:16px; padding-right:16px;">
+
+      <div onclick="goTo(4)" style="flex-shrink:0; width:240px; background:white; border-radius:14px; padding:14px; box-shadow:0 4px 12px rgba(0,0,0,0.06); border:2px solid #F04452; cursor:pointer;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+          <div style="background:#FFF1E0; border-radius:6px; padding:2px 8px;">
+            <span style="font-size:10px; font-weight:700; color:#FF7A00;">#코스피</span>
+          </div>
+          <span style="font-size:10px; color:#F04452; font-weight:700;">⏱ 12분</span>
+        </div>
+        <div style="font-size:13px; font-weight:700; line-height:1.4; margin-bottom:10px; min-height:36px;">코스피 종가 상승할까요?</div>
+        <div style="background:#E5F9F1; border-radius:8px; padding:8px; margin-bottom:8px;">
+          <div style="font-size:10px; color:#00C896; font-weight:700;">적중 시 +180점</div>
+          <div style="font-size:9px; color:#8B95A1;">→ 28위 → <strong style="color:#00C896;">22위 ▲6</strong></div>
+        </div>
+        <button style="width:100%; height:34px; border-radius:8px; background:#3182F6; border:none; color:white; font-size:12px; font-weight:700;">바로 참여 →</button>
+      </div>
+
+      <div onclick="goTo(4)" style="flex-shrink:0; width:240px; background:white; border-radius:14px; padding:14px; box-shadow:0 4px 12px rgba(0,0,0,0.06); cursor:pointer;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+          <div style="background:#EBF3FF; border-radius:6px; padding:2px 8px;">
+            <span style="font-size:10px; font-weight:700; color:#3182F6;">#삼성전자</span>
+          </div>
+          <span style="font-size:10px; color:#FF7A00; font-weight:700;">⏱ 1시간</span>
+        </div>
+        <div style="font-size:13px; font-weight:700; line-height:1.4; margin-bottom:10px; min-height:36px;">삼성전자 30만원 돌파?</div>
+        <div style="background:#E5F9F1; border-radius:8px; padding:8px; margin-bottom:8px;">
+          <div style="font-size:10px; color:#00C896; font-weight:700;">적중 시 +240점</div>
+          <div style="font-size:9px; color:#8B95A1;">→ 28위 → <strong style="color:#00C896;">18위 ▲10</strong></div>
+        </div>
+        <button style="width:100%; height:34px; border-radius:8px; background:white; border:1.5px solid #3182F6; color:#3182F6; font-size:12px; font-weight:700;">바로 참여 →</button>
+      </div>
+
+      <div onclick="goTo(4)" style="flex-shrink:0; width:240px; background:white; border-radius:14px; padding:14px; box-shadow:0 4px 12px rgba(0,0,0,0.06); cursor:pointer;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+          <div style="background:#E5F9F1; border-radius:6px; padding:2px 8px;">
+            <span style="font-size:10px; font-weight:700; color:#00C896;">#KBO</span>
+          </div>
+          <span style="font-size:10px; color:#8B95A1; font-weight:700;">⏱ 2시간</span>
+        </div>
+        <div style="font-size:13px; font-weight:700; line-height:1.4; margin-bottom:10px; min-height:36px;">오늘 KIA vs 두산 KIA 승?</div>
+        <div style="background:#E5F9F1; border-radius:8px; padding:8px; margin-bottom:8px;">
+          <div style="font-size:10px; color:#00C896; font-weight:700;">적중 시 +120점</div>
+          <div style="font-size:9px; color:#8B95A1;">→ 28위 → <strong style="color:#00C896;">25위 ▲3</strong></div>
+        </div>
+        <button style="width:100%; height:34px; border-radius:8px; background:white; border:1.5px solid #3182F6; color:#3182F6; font-size:12px; font-weight:700;">바로 참여 →</button>
+      </div>
+
+    </div>
+  </div>
+
+  <div style="margin:14px 16px 16px; background:white; border-radius:16px; overflow:hidden;">
+    <div style="display:grid; grid-template-columns:50px 1fr 60px 70px; padding:10px 14px; background:#F2F4F6; font-size:11px; color:#8B95A1; font-weight:700;">
+      <div>순위</div><div>닉네임</div><div style="text-align:right;">적중률</div><div style="text-align:right;">예측력</div>
+    </div>
+
+    <!-- 승급권 시작 -->
+    <div style="background:#E5F9F1; padding:8px 14px; text-align:center;">
+      <span style="font-size:11px; color:#00C896; font-weight:700;">↑ 승급권 (1~10위) ↑</span>
+    </div>
+
+    ${[
+      {rank:1, name:'코스피왕_891', avatar:'코', bg:'#FFD700', tc:'#7A5800', acc:82, pts:1247, lv:58},
+      {rank:2, name:'시장보는사람', avatar:'시', bg:'#C0C0C0', tc:'white', acc:79, pts:1180, lv:43},
+      {rank:3, name:'차트마스터', avatar:'차', bg:'#C97E5C', tc:'white', acc:76, pts:1090, lv:38},
+      {rank:4, name:'투자고수_K', avatar:'투', bg:'#E5F9F1', tc:'#00C896', acc:74, pts:1020, lv:32},
+      {rank:5, name:'분석왕_5589', avatar:'분', bg:'#EBF3FF', tc:'#3182F6', acc:73, pts:980, lv:30},
+      {rank:6, name:'예측의달인', avatar:'예', bg:'#FFF1E0', tc:'#FF7A00', acc:71, pts:920, lv:28},
+      {rank:7, name:'주식맨_92', avatar:'주', bg:'#F2F4F6', tc:'#8B95A1', acc:69, pts:880, lv:25},
+      {rank:8, name:'마켓리더', avatar:'마', bg:'#E5F9F1', tc:'#00C896', acc:68, pts:850, lv:23},
+      {rank:9, name:'트레이더_X', avatar:'트', bg:'#EBF3FF', tc:'#3182F6', acc:67, pts:810, lv:22},
+      {rank:10, name:'증시분석가', avatar:'증', bg:'#FFE5C7', tc:'#FF7A00', acc:66, pts:780, lv:20},
+    ].map(p => `
+    <div style="display:grid; grid-template-columns:50px 1fr 60px 70px; padding:9px 14px; align-items:center; border-bottom:0.5px solid #F2F4F6;">
+      <div style="font-size:13px; font-weight:700; color:#00C896;">${p.rank}위</div>
+      <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+        <div style="width:26px; height:26px; border-radius:50%; background:${p.bg}; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; color:${p.tc}; flex-shrink:0;">${p.avatar}</div>
+        <span style="font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${p.name}</span>
+      </div>
+      <div style="text-align:right; font-size:11px;">${p.acc}%</div>
+      <div style="text-align:right; font-size:12px; font-weight:700;">${p.pts.toLocaleString()}</div>
+    </div>
+    `).join('')}
+
+    <!-- 안전권 -->
+    <div style="background:#F2F4F6; padding:8px 14px; text-align:center;">
+      <span style="font-size:11px; color:#8B95A1; font-weight:700;">— 안전권 (11~20위) —</span>
+    </div>
+
+    ${[
+      {rank:11, name:'무지개주식', avatar:'무', acc:64, pts:740},
+      {rank:12, name:'개미투자자_77', avatar:'개', acc:62, pts:710},
+      {rank:13, name:'직장인투자', avatar:'직', acc:61, pts:680},
+      {rank:14, name:'재테크고수', avatar:'재', acc:60, pts:660},
+      {rank:15, name:'폴마켓러버', avatar:'폴', acc:59, pts:640},
+      {rank:16, name:'주린이탈출', avatar:'주', acc:58, pts:620},
+      {rank:17, name:'예측왕_2024', avatar:'예', acc:57, pts:600},
+      {rank:18, name:'코스닥러버', avatar:'코', acc:56, pts:580},
+      {rank:19, name:'시장의눈', avatar:'시', acc:55, pts:560},
+      {rank:20, name:'베팅고수', avatar:'베', acc:54, pts:540},
+    ].map(p => `
+    <div style="display:grid; grid-template-columns:50px 1fr 60px 70px; padding:9px 14px; align-items:center; border-bottom:0.5px solid #F2F4F6;">
+      <div style="font-size:13px; font-weight:700; color:#191F28;">${p.rank}위</div>
+      <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+        <div style="width:26px; height:26px; border-radius:50%; background:#F2F4F6; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; color:#8B95A1; flex-shrink:0;">${p.avatar}</div>
+        <span style="font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${p.name}</span>
+      </div>
+      <div style="text-align:right; font-size:11px;">${p.acc}%</div>
+      <div style="text-align:right; font-size:12px; font-weight:700;">${p.pts}</div>
+    </div>
+    `).join('')}
+
+    <!-- 강등권 -->
+    <div style="background:#FFE5E5; padding:8px 14px; text-align:center;">
+      <span style="font-size:11px; color:#F04452; font-weight:700;">↓ 강등권 (21~30위) ↓</span>
+    </div>
+
+    ${[
+      {rank:21, name:'주식초보', avatar:'주', acc:52, pts:520, me:false},
+      {rank:22, name:'개미왕_2024', avatar:'개', acc:51, pts:510, me:false},
+      {rank:23, name:'투자뉴비', avatar:'투', acc:50, pts:505, me:false},
+      {rank:24, name:'폴린이', avatar:'폴', acc:49, pts:502, me:false},
+      {rank:25, name:'예측초보', avatar:'예', acc:48, pts:501, me:false},
+      {rank:26, name:'주식알못', avatar:'주', acc:47, pts:500, me:false},
+      {rank:27, name:'폴초보_889', avatar:'폴', acc:46, pts:500, me:false},
+      {rank:28, name:'코스피_3847 (나)', avatar:'코', acc:71, pts:500, me:true},
+      {rank:29, name:'시작하는중', avatar:'시', acc:42, pts:480, me:false},
+      {rank:30, name:'폴린이_22', avatar:'폴', acc:38, pts:450, me:false},
+    ].map(p => `
+    <div style="display:grid; grid-template-columns:50px 1fr 60px 70px; padding:9px 14px; align-items:center; border-bottom:0.5px solid #F2F4F6; ${p.me ? 'background:#EBF3FF;' : ''}">
+      <div style="font-size:13px; font-weight:700; color:${p.me ? '#3182F6' : '#F04452'};">${p.rank}위</div>
+      <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+        <div style="width:26px; height:26px; border-radius:50%; background:${p.me ? '#3182F6' : '#F2F4F6'}; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; color:${p.me ? 'white' : '#8B95A1'}; flex-shrink:0;">${p.avatar}</div>
+        <span style="font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; ${p.me ? 'font-weight:700; color:#3182F6;' : ''}">${p.name}</span>
+      </div>
+      <div style="text-align:right; font-size:11px; ${p.me ? 'color:#3182F6; font-weight:700;' : ''}">${p.acc}%</div>
+      <div style="text-align:right; font-size:12px; font-weight:700; ${p.me ? 'color:#3182F6;' : ''}">${p.pts}</div>
+    </div>
+    `).join('')}
+  </div>
+</div>
+
+${window.gnb('league')}
+`;
+
+</script>
+<script>
+// 폴마켓 화면 정의 - Part 3 (13~19)
+
+// 13. 커뮤니티 메인 v3 - 게시글 5개 + 폴 카드 박스 제거 + 카테고리 다양성
+window.SCREEN_TEMPLATES[13] = `
+<div style="background:white; padding:16px 20px 12px; border-bottom:0.5px solid #E5E8EB;">
+  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+    <span style="font-size:20px; font-weight:700;">커뮤니티</span>
+    <div style="display:flex; align-items:center; gap:12px;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#191F28" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      ${window.bell}
+    </div>
+  </div>
+  <div style="display:flex; gap:16px;">
+    <span style="font-size:14px; font-weight:700; padding-bottom:6px; border-bottom:2.5px solid #3182F6;">인기</span>
+    <span style="font-size:14px; color:#8B95A1; padding-bottom:6px;">최신</span>
+    <span style="font-size:14px; color:#8B95A1; padding-bottom:6px;">팔로잉</span>
+  </div>
+</div>
+
+<div class="scroll-area">
+
+  <!-- 게시글 1: 코스피왕_891 (주식) -->
+  <div class="slide-anim" style="background:white; padding:16px 20px; border-bottom:8px solid #F2F4F6;">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div style="width:38px; height:38px; border-radius:50%; background:linear-gradient(135deg,#FFD700,#E8B547); display:flex; align-items:center; justify-content:center; font-size:18px;">👨‍💼</div>
+        <div>
+          <div style="display:flex; align-items:center; gap:4px;">
+            <span style="font-size:14px; font-weight:700;">코스피왕_891</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#3182F6"><path d="M12 2L4 6v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V6l-8-4zm-1 14l-4-4 1.41-1.41L11 13.17l4.59-4.58L17 10l-6 6z"/></svg>
+          </div>
+          <div style="display:flex; align-items:center; gap:4px; margin-top:2px;">
+            <span style="background:#FFF1E0; color:#FF7A00; font-size:9px; font-weight:700; border-radius:4px; padding:1px 6px;">Lv 58 · 이 판의 기준</span>
+            <span style="font-size:10px; color:#8B95A1;">· 적중률 82%</span>
+          </div>
+        </div>
+      </div>
+      <span style="font-size:11px; color:#8B95A1;">2시간 전</span>
+    </div>
+    <div style="font-size:14px; line-height:1.6; margin-bottom:12px;">
+      오늘 코스피 하락한다고 봤어요. 미국 고용지표 발표 전엔 항상 관망세가 강해지는데, 거기에 외국인 매도세까지 겹쳤거든요. 결과적으로 적중! 소수파 베팅이 이래서 매력적입니다 🔥
+    </div>
+    <div style="display:flex; align-items:center; justify-content:space-between; padding-top:8px; border-top:0.5px solid #F2F4F6;">
+      <div style="display:flex; gap:16px;">
+        <div style="display:flex; align-items:center; gap:4px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#F04452"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span style="font-size:12px; color:#F04452; font-weight:600;">142</span>
+        </div>
+        <span style="font-size:12px; color:#8B95A1;">댓글 28</span>
+      </div>
+      <span style="font-size:11px; color:#3182F6; font-weight:600;">팔로우 +</span>
+    </div>
+  </div>
+
+  <!-- 게시글 2: 시장보는사람 (주식) -->
+  <div class="slide-anim" style="background:white; padding:16px 20px; border-bottom:8px solid #F2F4F6;">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div style="width:38px; height:38px; border-radius:50%; background:#C9DDF5; display:flex; align-items:center; justify-content:center; font-size:18px;">🧑‍💻</div>
+        <div>
+          <span style="font-size:14px; font-weight:700;">시장보는사람</span>
+          <div style="display:flex; align-items:center; gap:4px; margin-top:2px;">
+            <span style="background:#EBF3FF; color:#3182F6; font-size:9px; font-weight:700; border-radius:4px; padding:1px 6px;">Lv 43 · 예측의 고수</span>
+            <span style="font-size:10px; color:#8B95A1;">· 적중률 79%</span>
+          </div>
+        </div>
+      </div>
+      <span style="font-size:11px; color:#8B95A1;">5시간 전</span>
+    </div>
+    <div style="font-size:14px; line-height:1.6; margin-bottom:12px;">삼성전자 30만원 갈 수 있을까? HBM 수혜 + AI 반도체 성장세면 가능성 있는데, 환율이 발목 잡을 수도 있어요. 다들 어떻게 보세요?</div>
+    <div style="display:flex; align-items:center; justify-content:space-between; padding-top:8px; border-top:0.5px solid #F2F4F6;">
+      <div style="display:flex; gap:16px;">
+        <span style="font-size:12px; color:#8B95A1;">❤️ 87</span>
+        <span style="font-size:12px; color:#8B95A1;">댓글 52</span>
+      </div>
+      <span style="font-size:11px; color:#8B95A1;">팔로잉 ✓</span>
+    </div>
+  </div>
+
+  <!-- 게시글 3: 야구덕후_KIA (KBO) -->
+  <div class="slide-anim" style="background:white; padding:16px 20px; border-bottom:8px solid #F2F4F6;">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div style="width:38px; height:38px; border-radius:50%; background:#E5F9F1; display:flex; align-items:center; justify-content:center; font-size:18px;">⚾</div>
+        <div>
+          <span style="font-size:14px; font-weight:700;">야구덕후_KIA</span>
+          <div style="display:flex; align-items:center; gap:4px; margin-top:2px;">
+            <span style="background:#E5F9F1; color:#00C896; font-size:9px; font-weight:700; border-radius:4px; padding:1px 6px;">Lv 33 · 통찰의 경지</span>
+            <span style="font-size:10px; color:#8B95A1;">· KBO 적중률 88%</span>
+          </div>
+        </div>
+      </div>
+      <span style="font-size:11px; color:#8B95A1;">8시간 전</span>
+    </div>
+    <div style="font-size:14px; line-height:1.6; margin-bottom:12px;">
+      KIA 시즌 7연승 중! 김도영 타격감 + 양현종 부활까지 겹쳐서 한국시리즈 직행 가능성 높다고 봐요. 이번 주말 경기 어떻게들 보세요? 🐯
+    </div>
+    <div style="display:flex; align-items:center; justify-content:space-between; padding-top:8px; border-top:0.5px solid #F2F4F6;">
+      <div style="display:flex; gap:16px;">
+        <span style="font-size:12px; color:#8B95A1;">❤️ 215</span>
+        <span style="font-size:12px; color:#8B95A1;">댓글 89</span>
+      </div>
+      <span style="font-size:11px; color:#3182F6; font-weight:600;">팔로우 +</span>
+    </div>
+  </div>
+
+  <!-- 게시글 4: 정치덕후_2024 (정치) -->
+  <div class="slide-anim" style="background:white; padding:16px 20px; border-bottom:8px solid #F2F4F6;">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div style="width:38px; height:38px; border-radius:50%; background:#FFE5E5; display:flex; align-items:center; justify-content:center; font-size:18px;">🏛️</div>
+        <div>
+          <div style="display:flex; align-items:center; gap:4px;">
+            <span style="font-size:14px; font-weight:700;">정치덕후_2024</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#3182F6"><path d="M12 2L4 6v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V6l-8-4zm-1 14l-4-4 1.41-1.41L11 13.17l4.59-4.58L17 10l-6 6z"/></svg>
+          </div>
+          <div style="display:flex; align-items:center; gap:4px; margin-top:2px;">
+            <span style="background:#FFF1E0; color:#FF7A00; font-size:9px; font-weight:700; border-radius:4px; padding:1px 6px;">Lv 47 · 예측의 고수</span>
+            <span style="font-size:10px; color:#8B95A1;">· 정치 적중률 75%</span>
+          </div>
+        </div>
+      </div>
+      <span style="font-size:11px; color:#8B95A1;">12시간 전</span>
+    </div>
+    <div style="font-size:14px; line-height:1.6; margin-bottom:12px;">
+      최근 여론조사 추세 보면 무당층이 30% 가까이 쌓여있는데, 이 지지율이 어디로 흐를지가 관건이에요. 경제 이슈가 결국 표심 가를 듯. 다들 어떻게 보시나요?
+    </div>
+    <div style="display:flex; align-items:center; justify-content:space-between; padding-top:8px; border-top:0.5px solid #F2F4F6;">
+      <div style="display:flex; gap:16px;">
+        <span style="font-size:12px; color:#8B95A1;">❤️ 168</span>
+        <span style="font-size:12px; color:#8B95A1;">댓글 142</span>
+      </div>
+      <span style="font-size:11px; color:#3182F6; font-weight:600;">팔로우 +</span>
+    </div>
+  </div>
+
+  <!-- 게시글 5: EPL_매니아 (EPL 우승 경쟁) -->
+  <div class="slide-anim" style="background:white; padding:16px 20px;">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div style="width:38px; height:38px; border-radius:50%; background:#EBF3FF; display:flex; align-items:center; justify-content:center; font-size:18px;">⚽</div>
+        <div>
+          <span style="font-size:14px; font-weight:700;">EPL_매니아</span>
+          <div style="display:flex; align-items:center; gap:4px; margin-top:2px;">
+            <span style="background:#EBF3FF; color:#3182F6; font-size:9px; font-weight:700; border-radius:4px; padding:1px 6px;">Lv 28 · 예측의 촉</span>
+            <span style="font-size:10px; color:#8B95A1;">· EPL 적중률 81%</span>
+          </div>
+        </div>
+      </div>
+      <span style="font-size:11px; color:#8B95A1;">1일 전</span>
+    </div>
+    <div style="font-size:14px; line-height:1.6; margin-bottom:12px;">
+      이번 시즌 EPL 우승 누가 가져갈까? 맨시티 페이스 흔들리고, 아스널이 의외로 안정적이에요. 리버풀 슬롯 감독 적응 끝나면 다크호스 ⚽
+    </div>
+    <div style="display:flex; align-items:center; justify-content:space-between; padding-top:8px; border-top:0.5px solid #F2F4F6;">
+      <div style="display:flex; gap:16px;">
+        <span style="font-size:12px; color:#8B95A1;">❤️ 94</span>
+        <span style="font-size:12px; color:#8B95A1;">댓글 36</span>
+      </div>
+      <span style="font-size:11px; color:#3182F6; font-weight:600;">팔로우 +</span>
+    </div>
+  </div>
+
+  <div style="position:sticky; bottom:80px; display:flex; justify-content:flex-end; padding:0 20px; pointer-events:none;">
+    <div style="width:52px; height:52px; border-radius:50%; background:#3182F6; box-shadow:0 8px 24px rgba(49,130,246,0.4); display:flex; align-items:center; justify-content:center; cursor:pointer; pointer-events:auto;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </div>
+  </div>
+</div>
+
+${window.gnb('community')}
+`;
+
+// 14. 마이페이지
+window.SCREEN_TEMPLATES[14] = `
+<div style="background:white; padding:16px 20px 20px; border-bottom:0.5px solid #E5E8EB;">
+  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px;">
+    <span style="font-size:20px; font-weight:700;">마이</span>
+    ${window.bell}
+  </div>
+  <div style="display:flex; align-items:center; gap:14px; margin-bottom:16px;">
+    <div style="width:56px; height:56px; border-radius:50%; background:linear-gradient(135deg,#3182F6,#1A5FCC); display:flex; align-items:center; justify-content:center;">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </div>
+    <div>
+      <div style="font-size:18px; font-weight:700; margin-bottom:4px;">코스피_3847</div>
+      <div style="display:inline-block; background:#3182F6; color:white; font-size:12px; font-weight:700; border-radius:8px; padding:3px 10px;">Lv 12 · 판단의 눈</div>
+    </div>
+  </div>
+  <div>
+    <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+      <span style="font-size:11px; color:#8B95A1;">Lv 13까지</span>
+      <span style="font-size:11px; color:#3182F6; font-weight:700;">680 / 850 XP</span>
+    </div>
+    <div style="height:6px; background:#F2F4F6; border-radius:3px; overflow:hidden;">
+      <div style="height:100%; width:80%; background:linear-gradient(90deg,#3182F6,#4D8FFF); border-radius:3px;"></div>
+    </div>
+  </div>
+</div>
+
+<div class="scroll-area">
+  <div class="card slide-anim" style="margin:12px 16px 0;">
+    <div style="font-size:13px; font-weight:700; margin-bottom:12px;">Season 12 현황</div>
+    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px;">
+      <div style="text-align:center;">
+        <div style="font-size:22px; font-weight:700; color:#3182F6;">73%</div>
+        <div style="font-size:10px; color:#8B95A1; margin-top:2px;">적중률</div>
+      </div>
+      <div style="text-align:center; border-left:0.5px solid #E5E8EB; border-right:0.5px solid #E5E8EB;">
+        <div style="font-size:22px; font-weight:700;">28위</div>
+        <div style="font-size:10px; color:#F04452; margin-top:2px; font-weight:600;">강등권</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-size:22px; font-weight:700; color:#FF7A00;">4연승</div>
+        <div style="font-size:10px; margin-top:2px;">🔥</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card slide-anim" style="margin:10px 16px 0;">
+    <div style="font-size:13px; font-weight:700; margin-bottom:12px;">카테고리별 적중률</div>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span style="font-size:12px; font-weight:600;">#KBO</span>
+            <span style="background:#E5F9F1; color:#00C896; font-size:9px; font-weight:700; border-radius:4px; padding:1px 5px;">주력</span>
+          </div>
+          <span style="font-size:12px; font-weight:700; color:#00C896;">88% <span style="color:#8B95A1; font-weight:400; font-size:10px;">(15/17)</span></span>
+        </div>
+        <div style="height:5px; background:#F2F4F6; border-radius:3px; overflow:hidden;">
+          <div style="height:100%; width:88%; background:#00C896; border-radius:3px;"></div>
+        </div>
+      </div>
+      <div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+          <span style="font-size:12px; font-weight:600;">#코스피</span>
+          <span style="font-size:12px; font-weight:700; color:#3182F6;">71% <span style="color:#8B95A1; font-weight:400; font-size:10px;">(22/31)</span></span>
+        </div>
+        <div style="height:5px; background:#F2F4F6; border-radius:3px; overflow:hidden;">
+          <div style="height:100%; width:71%; background:#3182F6; border-radius:3px;"></div>
+        </div>
+      </div>
+      <div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+          <span style="font-size:12px; font-weight:600;">#삼성전자</span>
+          <span style="font-size:12px; font-weight:700; color:#FF7A00;">65% <span style="color:#8B95A1; font-weight:400; font-size:10px;">(13/20)</span></span>
+        </div>
+        <div style="height:5px; background:#F2F4F6; border-radius:3px; overflow:hidden;">
+          <div style="height:100%; width:65%; background:#FF7A00; border-radius:3px;"></div>
+        </div>
+      </div>
+      <div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span style="font-size:12px; font-weight:600;">#EPL</span>
+            <span style="background:#FFE5E5; color:#F04452; font-size:9px; font-weight:700; border-radius:4px; padding:1px 5px;">약점</span>
+          </div>
+          <span style="font-size:12px; font-weight:700; color:#8B95A1;">42% <span style="color:#8B95A1; font-weight:400; font-size:10px;">(5/12)</span></span>
+        </div>
+        <div style="height:5px; background:#F2F4F6; border-radius:3px; overflow:hidden;">
+          <div style="height:100%; width:42%; background:#8B95A1; border-radius:3px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card slide-anim" style="margin:10px 16px 0;">
+    <div style="font-size:13px; font-weight:700; margin-bottom:12px;">보유 뱃지 <span style="color:#8B95A1; font-weight:400;">5 / 32</span></div>
+    <div style="display:flex; gap:10px; overflow-x:auto;">
+      <div style="text-align:center; flex-shrink:0;">
+        <div style="width:48px; height:48px; border-radius:12px; background:#E5F9F1; display:flex; align-items:center; justify-content:center; font-size:24px; margin-bottom:4px;">⚾</div>
+        <div style="font-size:9px; color:#8B95A1;">KBO 마스터</div>
+      </div>
+      <div style="text-align:center; flex-shrink:0;">
+        <div style="width:48px; height:48px; border-radius:12px; background:#FFF1E0; display:flex; align-items:center; justify-content:center; font-size:24px; margin-bottom:4px;">🔥</div>
+        <div style="font-size:9px; color:#8B95A1;">7일 연승</div>
+      </div>
+      <div style="text-align:center; flex-shrink:0;">
+        <div style="width:48px; height:48px; border-radius:12px; background:#EBF3FF; display:flex; align-items:center; justify-content:center; font-size:24px; margin-bottom:4px;">🎯</div>
+        <div style="font-size:9px; color:#8B95A1;">소수파</div>
+      </div>
+      <div style="text-align:center; flex-shrink:0;">
+        <div style="width:48px; height:48px; border-radius:12px; background:linear-gradient(135deg,#FFD700,#E8B547); display:flex; align-items:center; justify-content:center; font-size:24px; margin-bottom:4px;">👑</div>
+        <div style="font-size:9px; color:#8B95A1;">상위 10%</div>
+      </div>
+      <div style="text-align:center; flex-shrink:0;">
+        <div style="width:48px; height:48px; border-radius:12px; background:#FFE5E5; display:flex; align-items:center; justify-content:center; font-size:24px; margin-bottom:4px;">⚡</div>
+        <div style="font-size:9px; color:#8B95A1;">스피드</div>
+      </div>
+      <div style="text-align:center; flex-shrink:0;">
+        <div style="width:48px; height:48px; border-radius:12px; background:#F2F4F6; display:flex; align-items:center; justify-content:center; font-size:22px; margin-bottom:4px; opacity:0.4;">🔒</div>
+        <div style="font-size:9px; color:#8B95A1;">잠김</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card slide-anim" style="margin:10px 16px 0;">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+      <span style="font-size:13px; font-weight:700;">최근 예측 내역</span>
+      <span style="font-size:11px; color:#3182F6; font-weight:600;">전체보기 →</span>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:0;">
+      <div style="display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:0.5px solid #F2F4F6;">
+        <div style="width:32px; height:32px; border-radius:50%; background:#E5F9F1; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00C896" stroke-width="3"><polyline points="20,6 9,17 4,12"/></svg>
+        </div>
+        <div style="flex:1; min-width:0;">
+          <div style="font-size:13px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">코스피 종가 하락 ▼</div>
+          <div style="font-size:10px; color:#8B95A1;">방금 전 · #코스피</div>
+        </div>
+        <span style="font-size:13px; font-weight:700; color:#00C896;">+180</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:0.5px solid #F2F4F6;">
+        <div style="width:32px; height:32px; border-radius:50%; background:#E5F9F1; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00C896" stroke-width="3"><polyline points="20,6 9,17 4,12"/></svg>
+        </div>
+        <div style="flex:1; min-width:0;">
+          <div style="font-size:13px; font-weight:600;">KIA vs 두산 KIA 승</div>
+          <div style="font-size:10px; color:#8B95A1;">어제 · #KBO</div>
+        </div>
+        <span style="font-size:13px; font-weight:700; color:#00C896;">+85</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:0.5px solid #F2F4F6;">
+        <div style="width:32px; height:32px; border-radius:50%; background:#E5F9F1; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00C896" stroke-width="3"><polyline points="20,6 9,17 4,12"/></svg>
+        </div>
+        <div style="flex:1; min-width:0;">
+          <div style="font-size:13px; font-weight:600;">SK하이닉스 상승 ▲</div>
+          <div style="font-size:10px; color:#8B95A1;">2일 전 · #하이닉스</div>
+        </div>
+        <span style="font-size:13px; font-weight:700; color:#00C896;">+120</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px; padding:8px 0;">
+        <div style="width:32px; height:32px; border-radius:50%; background:#FFE5E5; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F04452" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </div>
+        <div style="flex:1; min-width:0;">
+          <div style="font-size:13px; font-weight:600;">EPL 맨시티 vs 리버풀 무</div>
+          <div style="font-size:10px; color:#8B95A1;">3일 전 · #EPL</div>
+        </div>
+        <span style="font-size:13px; font-weight:700; color:#8B95A1;">−100</span>
+      </div>
+    </div>
+  </div>
+
+  <div onclick="goTo(18)" class="card slide-anim" style="margin:10px 16px 16px; background:linear-gradient(135deg,#1A1A2E,#0F3460); cursor:pointer;">
+    <div style="display:flex; align-items:center; gap:12px;">
+      <div style="font-size:28px;">👑</div>
+      <div style="flex:1;">
+        <div style="font-size:14px; font-weight:700; color:white;">Premium Pass</div>
+        <div style="font-size:11px; color:rgba(255,255,255,0.7); margin-top:2px;">광고 제거 + 배당률 +0.3</div>
+      </div>
+      <span style="font-size:12px; color:#FFD700; font-weight:700;">월 2,900원</span>
+    </div>
+  </div>
+</div>
+
+${window.gnb('my')}
+`;
+
+// 15. 출석 체크 (광고)
+window.SCREEN_TEMPLATES[15] = `
+<div style="display:flex; align-items:center; justify-content:space-between; padding:16px 20px 8px; background:#fff;">
+  ${window.backBtn}
+  <span style="font-size:18px; font-weight:700;">출석 체크</span>
+  ${window.bell}
+</div>
+
+<div class="scroll-area" style="background:#fff;">
+  <div style="text-align:center; padding:24px 20px 16px;">
+    <div class="flame-anim" style="font-size:56px; margin-bottom:12px;">🔥</div>
+    <div style="font-size:14px; color:#FF7A00; font-weight:700; letter-spacing:1px; margin-bottom:6px;">3DAY STREAK</div>
+    <div style="font-size:24px; font-weight:700;">3일 연속 출석 중!</div>
+  </div>
+
+  <div style="margin:0 20px 20px; display:grid; grid-template-columns:repeat(7,1fr); gap:6px;">
+    <div style="aspect-ratio:1; border-radius:12px; background:#FFF1E0; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF7A00" stroke-width="3"><polyline points="20,6 9,17 4,12"/></svg>
+      <span style="font-size:9px; color:#FF7A00; font-weight:700; margin-top:2px;">D1</span>
+    </div>
+    <div style="aspect-ratio:1; border-radius:12px; background:#FFF1E0; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF7A00" stroke-width="3"><polyline points="20,6 9,17 4,12"/></svg>
+      <span style="font-size:9px; color:#FF7A00; font-weight:700; margin-top:2px;">D2</span>
+    </div>
+    <div style="aspect-ratio:1; border-radius:12px; background:linear-gradient(135deg,#FF7A00,#FF9F40); display:flex; flex-direction:column; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(255,122,0,0.3);">
+      <span style="font-size:11px; color:white; font-weight:700;">+20</span>
+      <span style="font-size:9px; color:white; opacity:0.9; margin-top:1px;">D3 ⭐</span>
+    </div>
+    <div style="aspect-ratio:1; border-radius:12px; background:#F2F4F6; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+      <span style="font-size:11px; color:#8B95A1; font-weight:700;">+5</span>
+      <span style="font-size:9px; color:#8B95A1; margin-top:1px;">D4</span>
+    </div>
+    <div style="aspect-ratio:1; border-radius:12px; background:#F2F4F6; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+      <span style="font-size:11px; color:#8B95A1; font-weight:700;">+5</span>
+      <span style="font-size:9px; color:#8B95A1; margin-top:1px;">D5</span>
+    </div>
+    <div style="aspect-ratio:1; border-radius:12px; background:#F2F4F6; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+      <span style="font-size:11px; color:#8B95A1; font-weight:700;">+5</span>
+      <span style="font-size:9px; color:#8B95A1; margin-top:1px;">D6</span>
+    </div>
+    <div style="aspect-ratio:1; border-radius:12px; background:linear-gradient(135deg,#3182F6,#1A5FCC); display:flex; flex-direction:column; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(49,130,246,0.3);">
+      <span style="font-size:11px; color:white; font-weight:700;">+50</span>
+      <span style="font-size:9px; color:white; opacity:0.9; margin-top:1px;">D7 🏆</span>
+    </div>
+  </div>
+
+  <div style="margin:0 20px 16px; background:#FFF1E0; border-radius:14px; padding:14px 16px; text-align:center;">
+    <div style="font-size:11px; color:#8B95A1; margin-bottom:4px;">오늘 출석 보상</div>
+    <div style="display:flex; align-items:baseline; justify-content:center; gap:4px;">
+      <span style="font-size:14px; font-weight:700; color:#FF7A00;">+</span>
+      <span style="font-size:36px; font-weight:700; color:#FF7A00; line-height:1;">20</span>
+      <span style="font-size:14px; font-weight:700; color:#FF7A00;">점</span>
+    </div>
+  </div>
+</div>
+
+<div style="padding:12px 20px 16px; background:#fff; border-top:1px solid #E5E8EB;">
+  <button class="btn-primary" onclick="adNextStep=20; goTo(6);" style="background:#FF7A00;">
+    출석하고 +20점 받기
+  </button>
+</div>
+
+${window.gnb('home')}
+`;
+
+// 16. 퀴즈 (광고 후)
+window.SCREEN_TEMPLATES[16] = `
+<div style="display:flex; align-items:center; justify-content:space-between; padding:16px 20px 8px; background:#fff;">
+  ${window.backBtn}
+  <div style="display:flex; align-items:center; gap:6px;">
+    <div style="display:flex; gap:3px;">
+      <div style="width:6px; height:6px; border-radius:50%; background:#3182F6;"></div>
+      <div style="width:6px; height:6px; border-radius:50%; background:#3182F6;"></div>
+      <div style="width:6px; height:6px; border-radius:50%; background:#E5E8EB;"></div>
+    </div>
+    <span style="font-size:13px; font-weight:700;">2 / 3</span>
+  </div>
+  <div style="width:32px;"></div>
+</div>
+
+<div class="scroll-area" style="background:#fff;">
+  <div style="padding:24px 20px;">
+    <div style="display:inline-block; background:#E5F9F1; border-radius:6px; padding:2px 8px; margin-bottom:12px;">
+      <span style="font-size:11px; font-weight:700; color:#00C896;">#KBO</span>
+    </div>
+    <div style="font-size:22px; font-weight:700; line-height:1.4; margin-bottom:24px;">2024 KBO 정규시즌 1위 팀은?</div>
+
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <button style="height:56px; border-radius:12px; background:white; border:2px solid #E5E8EB; text-align:left; padding:0 16px; font-size:15px; font-weight:600; cursor:pointer;">① KIA 타이거즈</button>
+      <button style="height:56px; border-radius:12px; background:white; border:2px solid #E5E8EB; text-align:left; padding:0 16px; font-size:15px; font-weight:600; cursor:pointer;">② 삼성 라이온즈</button>
+      <button style="height:56px; border-radius:12px; background:white; border:2px solid #E5E8EB; text-align:left; padding:0 16px; font-size:15px; font-weight:600; cursor:pointer;">③ LG 트윈스</button>
+      <button style="height:56px; border-radius:12px; background:white; border:2px solid #E5E8EB; text-align:left; padding:0 16px; font-size:15px; font-weight:600; cursor:pointer;">④ 두산 베어스</button>
+    </div>
+
+    <div style="margin-top:20px; background:#F2F4F6; border-radius:12px; padding:12px 14px;">
+      <div style="display:flex; align-items:center; gap:6px; margin-bottom:8px;">
+        <span style="font-size:11px; font-weight:700; color:#8B95A1;">📊 1,247명의 선택</span>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:4px;">
+        <div style="height:24px; background:#3182F6; border-radius:4px; display:flex; align-items:center; justify-content:center; color:white; font-size:10px; font-weight:700;">68%</div>
+        <div style="height:24px; background:#E5E8EB; border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700;">12%</div>
+        <div style="height:24px; background:#E5E8EB; border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700;">15%</div>
+        <div style="height:24px; background:#E5E8EB; border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700;">5%</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="padding:12px 20px 16px; background:#fff; border-top:1px solid #E5E8EB;">
+  <button class="btn-primary" onclick="adNextStep=21; goTo(6);">
+    정답 확인하기 →
+  </button>
+</div>
+
+${window.gnb('home')}
+`;
+
+// 17. 시즌 종료 + 승급
+window.SCREEN_TEMPLATES[17] = `
+<div style="background:linear-gradient(180deg,#FFD700 0%,#FFA500 50%,#fff 100%); flex:1; display:flex; flex-direction:column; position:relative; overflow:hidden;">
+  ${window.confettiHTML}
+
+  <div style="padding:60px 20px 0; text-align:center;">
+    <div class="celebrate-anim" style="font-size:80px; margin-bottom:8px;">🏆</div>
+    <div style="font-size:14px; color:white; font-weight:700; letter-spacing:2px; margin-bottom:6px; text-shadow:0 2px 4px rgba(0,0,0,0.2);">SEASON 12 ENDED</div>
+    <div style="font-size:32px; font-weight:700; color:white; line-height:1.2; text-shadow:0 2px 8px rgba(0,0,0,0.3);">시즌 종료!<br>승급 확정!</div>
+  </div>
+
+  <div class="slide-anim" style="margin:32px 20px 0; background:white; border-radius:24px; padding:24px; box-shadow:0 16px 40px rgba(0,0,0,0.15);">
+    <div style="text-align:center; margin-bottom:20px;">
+      <div style="font-size:11px; color:#8B95A1; margin-bottom:6px;">최종 순위</div>
+      <div style="display:flex; align-items:center; justify-content:center; gap:14px;">
+        <div>
+          <div style="font-size:24px; font-weight:700; color:#8B95A1;">28위</div>
+          <div style="font-size:9px; color:#F04452; margin-top:2px;">시작</div>
+        </div>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFD700" stroke-width="3"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        <div>
+          <div style="font-size:48px; font-weight:700; color:#FF9500; line-height:1;">3위</div>
+          <div style="font-size:11px; color:#FF9500; font-weight:700; margin-top:2px;">▲ 25 점프</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:linear-gradient(135deg,#FFF1E0,#FFE5C7); border-radius:12px; padding:14px; margin-bottom:12px;">
+      <div style="font-size:12px; font-weight:700; color:#FF7A00; margin-bottom:8px;">🎁 시즌 보상</div>
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        <div style="display:flex; justify-content:space-between;">
+          <span style="font-size:13px;">시즌 보너스</span>
+          <span style="font-size:13px; font-weight:700; color:#FF7A00;">+500점</span>
+        </div>
+        <div style="display:flex; justify-content:space-between;">
+          <span style="font-size:13px;">신규 칭호</span>
+          <span style="font-size:13px; font-weight:700; color:#FF7A00;">흐름을 읽는 자</span>
+        </div>
+        <div style="display:flex; justify-content:space-between;">
+          <span style="font-size:13px;">레벨 업</span>
+          <span style="font-size:13px; font-weight:700; color:#FF7A00;">Lv 12 → Lv 19</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:#FFF1E0; border-radius:12px; padding:12px; text-align:center;">
+      <div style="font-size:13px; font-weight:700; color:#FF7A00;">🚀 챔피언스 리그 승급!</div>
+      <div style="font-size:11px; color:#8B95A1; margin-top:2px;">다음 시즌부터 최정상 예측가들과 경쟁</div>
+    </div>
+  </div>
+</div>
+
+<div style="padding:12px 20px 16px; background:#fff; border-top:1px solid #E5E8EB;">
+  <button class="btn-primary" onclick="goTo(22)">자랑하기 ✨</button>
+</div>
+`;
+
+// 18. 프리미엄 구독
+window.SCREEN_TEMPLATES[18] = `
+<div style="background:white; display:flex; align-items:center; justify-content:space-between; padding:16px 20px 12px; border-bottom:0.5px solid #E5E8EB;">
+  ${window.backBtn}
+  <span style="font-size:18px; font-weight:700;">프리미엄 패스</span>
+  <div style="width:32px;"></div>
+</div>
+
+<div class="scroll-area">
+  <div class="glow-blue" style="margin:16px 16px 12px; background:linear-gradient(135deg,#1A1A2E 0%,#16213E 60%,#0F3460 100%); border-radius:24px; padding:28px 22px; position:relative; overflow:hidden;">
+    <div style="position:absolute; top:-30px; right:-30px; width:140px; height:140px; border-radius:50%; background:rgba(232,181,71,0.08);"></div>
+    <div style="display:flex; align-items:center; gap:10px; margin-bottom:18px;">
+      <div style="width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg,#FFD700,#E8B547); display:flex; align-items:center; justify-content:center; font-size:18px;">👑</div>
+      <div>
+        <div style="font-size:18px; font-weight:700; color:white;">Premium Pass</div>
+        <div style="font-size:11px; color:rgba(255,255,255,0.6);">상위 예측가를 위한 특별 패스</div>
+      </div>
+    </div>
+    <div style="margin-bottom:20px;">
+      <div style="display:flex; align-items:baseline; gap:6px; margin-bottom:4px;">
+        <span style="font-size:40px; font-weight:700; color:white;">2,900</span>
+        <span style="font-size:18px; color:rgba(255,255,255,0.85);">원 / 월</span>
+      </div>
+      <div style="font-size:12px; color:rgba(255,255,255,0.5); text-decoration:line-through;">정가 4,900원</div>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <div style="background:rgba(232,181,71,0.2); border:1px solid rgba(232,181,71,0.4); border-radius:20px; padding:4px 12px;">
+        <span style="font-size:11px; color:#FFD700; font-weight:600;">첫 달 무료</span>
+      </div>
+      <div style="background:rgba(49,130,246,0.2); border:1px solid rgba(49,130,246,0.4); border-radius:20px; padding:4px 12px;">
+        <span style="font-size:11px; color:#6BA8FF; font-weight:600;">언제든 해지</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card slide-anim" style="margin:0 16px 12px;">
+    <div style="font-size:13px; font-weight:700; margin-bottom:14px;">Premium 혜택</div>
+    <div style="display:flex; flex-direction:column; gap:14px;">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div style="width:36px; height:36px; border-radius:10px; background:#EBF3FF; display:flex; align-items:center; justify-content:center; font-size:18px;">🃏</div>
+        <div style="flex:1;">
+          <div style="font-size:14px; font-weight:700;">예측 카드 무제한</div>
+          <div style="font-size:11px; color:#8B95A1;">무료: 하루 5장 → 무제한</div>
+        </div>
+        <div style="background:#EBF3FF; border-radius:6px; padding:2px 8px;">
+          <span style="font-size:10px; font-weight:700; color:#3182F6;">BEST</span>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div style="width:36px; height:36px; border-radius:10px; background:#FFF1E0; display:flex; align-items:center; justify-content:center; font-size:18px;">⚡</div>
+        <div>
+          <div style="font-size:14px; font-weight:700;">소수파 보너스 +0.3</div>
+          <div style="font-size:11px; color:#8B95A1;">×1.8 → ×2.1 배당으로 상향</div>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div style="width:36px; height:36px; border-radius:10px; background:#F2F4F6; display:flex; align-items:center; justify-content:center; font-size:18px;">🚫</div>
+        <div>
+          <div style="font-size:14px; font-weight:700;">광고 없음</div>
+          <div style="font-size:11px; color:#8B95A1;">출석/퀴즈 광고 시청 없이 보상</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin:0 16px 12px; display:flex; gap:8px;">
+    <div style="flex:1; background:white; border:2px solid #3182F6; border-radius:14px; padding:14px 12px; text-align:center;">
+      <div style="font-size:11px; color:#3182F6; font-weight:700; margin-bottom:6px;">월간</div>
+      <div style="font-size:20px; font-weight:700;">2,900원</div>
+      <div style="font-size:10px; color:#8B95A1;">/ 월</div>
+    </div>
+    <div style="flex:1; background:linear-gradient(135deg,#1A1A2E,#0F3460); border-radius:14px; padding:14px 12px; text-align:center; position:relative;">
+      <div style="position:absolute; top:-10px; left:50%; transform:translateX(-50%); background:#FFD700; color:#191F28; font-size:9px; font-weight:700; padding:2px 10px; border-radius:20px;">40% 절약</div>
+      <div style="font-size:11px; color:rgba(255,255,255,0.7); font-weight:700; margin-bottom:6px;">연간</div>
+      <div style="font-size:20px; font-weight:700; color:white;">24,900원</div>
+      <div style="font-size:10px; color:rgba(255,255,255,0.5);">월 2,075원</div>
+    </div>
+  </div>
+</div>
+
+<div style="padding:12px 16px 16px; background:#fff; border-top:1px solid #E5E8EB;">
+  <button class="btn-primary" style="background:linear-gradient(135deg,#FFD700,#E8B547); color:#191F28;">첫 달 무료로 시작하기 →</button>
+</div>
+`;
+
+// 19. 스폰서 리그
+window.SCREEN_TEMPLATES[19] = `
+<div style="display:flex; align-items:center; justify-content:space-between; padding:16px 20px 8px; background:#fff;">
+  ${window.backBtn}
+  <span style="font-size:18px; font-weight:700;">스폰서 리그</span>
+  ${window.bell}
+</div>
+
+<div class="scroll-area">
+  <div style="margin:14px 16px 12px; background:linear-gradient(135deg,#003087 0%,#0051A8 100%); border-radius:24px; padding:22px 20px; position:relative; overflow:hidden;">
+    <div style="position:absolute; top:-20px; right:-20px; width:120px; height:120px; border-radius:50%; background:rgba(255,255,255,0.05);"></div>
+
+    <div style="margin-bottom:18px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <span style="font-size:22px; font-weight:700; color:white;">삼성증권 코스피 리그</span>
+      <div style="display:inline-flex; align-items:center; background:rgba(255,255,255,0.18); border:1px solid rgba(255,255,255,0.35); border-radius:20px; padding:4px 10px;">
+        <span style="font-size:10px; color:rgba(255,255,255,0.95); font-weight:700;">공식 스폰서</span>
+      </div>
+    </div>
+
+    <div style="background:rgba(255,255,255,0.15); border-radius:14px; padding:16px 16px 12px;">
+      <div style="font-size:11px; color:rgba(255,255,255,0.7); font-weight:600; letter-spacing:0.5px; margin-bottom:6px;">TOTAL PRIZE</div>
+      <div style="display:flex; align-items:baseline; gap:4px; margin-bottom:14px;">
+        <span style="font-size:44px; font-weight:700; color:#FFD700; line-height:1;">3,000</span>
+        <span style="font-size:22px; font-weight:700; color:#FFD700;">만원</span>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; background:rgba(255,215,0,0.2); border-radius:10px; padding:9px 12px; border:1px solid rgba(255,215,0,0.3);">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div style="width:24px; height:24px; border-radius:50%; background:#FFD700; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:#7A5800;">1</div>
+            <span style="font-size:13px; color:white; font-weight:700;">Top 1</span>
+          </div>
+          <span style="font-size:15px; font-weight:700; color:#FFD700;">1,000만원</span>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; background:rgba(255,255,255,0.12); border-radius:10px; padding:9px 12px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div style="width:24px; height:24px; border-radius:50%; background:#C0C0C0; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:white;">2</div>
+            <span style="font-size:13px; color:rgba(255,255,255,0.95);">Top 2</span>
+          </div>
+          <span style="font-size:15px; font-weight:700; color:rgba(255,255,255,0.95);">500만원</span>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; background:rgba(255,255,255,0.12); border-radius:10px; padding:9px 12px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div style="width:24px; height:24px; border-radius:50%; background:#C97E5C; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:white;">3</div>
+            <span style="font-size:13px; color:rgba(255,255,255,0.95);">Top 3</span>
+          </div>
+          <span style="font-size:15px; font-weight:700; color:rgba(255,255,255,0.95);">200만원</span>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; background:rgba(255,255,255,0.08); border-radius:10px; padding:9px 12px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div style="width:24px; height:24px; border-radius:50%; background:rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center; font-size:9px; font-weight:700; color:white;">4~</div>
+            <span style="font-size:13px; color:rgba(255,255,255,0.8);">Top 4~10</span>
+          </div>
+          <span style="font-size:13px; font-weight:600; color:rgba(255,255,255,0.8);">각 40만원</span>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; background:rgba(255,255,255,0.08); border-radius:10px; padding:9px 12px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div style="width:24px; height:24px; border-radius:50%; background:rgba(255,255,255,0.15); display:flex; align-items:center; justify-content:center; font-size:8px; font-weight:700; color:rgba(255,255,255,0.8);">11~</div>
+            <span style="font-size:13px; color:rgba(255,255,255,0.7);">Top 11~100</span>
+          </div>
+          <span style="font-size:13px; font-weight:600; color:rgba(255,255,255,0.7);">기프티콘 10만원</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card slide-anim" style="margin:0 16px 14px;">
+    <div style="font-size:13px; font-weight:700; margin-bottom:12px;">스폰서 전용 폴</div>
+    <div onclick="goTo(4)" style="background:#F2F4F6; border-radius:12px; padding:12px 14px; cursor:pointer;">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+        <div style="background:#EBF3FF; border-radius:6px; padding:2px 8px;">
+          <span style="font-size:10px; font-weight:700; color:#003087;">#삼성증권 특별폴</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:4px;">
+          <div class="pulse-anim" style="width:6px; height:6px; border-radius:50%; background:#F04452;"></div>
+          <span style="font-size:10px; font-weight:700; color:#F04452;">LIVE</span>
+        </div>
+      </div>
+      <div style="font-size:14px; font-weight:700; margin-bottom:8px;">코스피 8,500 돌파할까요?</div>
+      <div style="height:6px; border-radius:3px; overflow:hidden; display:flex; margin-bottom:6px;">
+        <div style="width:42%; background:#F04452;"></div><div style="width:58%; background:#3182F6;"></div>
+      </div>
+      <div style="display:flex; justify-content:space-between;">
+        <span style="font-size:11px; color:#F04452; font-weight:600;">돌파 42%</span>
+        <span style="font-size:11px; color:#3182F6; font-weight:600;">미달 58% ← 소수파!</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="padding:12px 16px 16px; background:#fff; border-top:1px solid #E5E8EB;">
+  <button class="btn-primary" onclick="goTo(4)" style="background:#003087;">지금 예측하고 상금 받기 →</button>
+</div>
+${window.gnb('league')}
+`;
+
+// 20. 출석 보상 획득 (NEW) - 광고 후 보상 + 퀴즈 자연 연결
+window.SCREEN_TEMPLATES[20] = `
+<div style="position:absolute; inset:0; pointer-events:none; overflow:hidden;">
+  <div class="confetti-piece" style="left:12%; top:30%; background:#FF7A00; border-radius:2px; animation-delay:0.2s;"></div>
+  <div class="confetti-piece" style="left:25%; top:25%; background:#FFD700; border-radius:50%; animation-delay:0.4s;"></div>
+  <div class="confetti-piece" style="left:45%; top:20%; background:#00C896; border-radius:2px; animation-delay:0.1s;"></div>
+  <div class="confetti-piece" style="left:65%; top:28%; background:#FF7A00; border-radius:50%; animation-delay:0.3s;"></div>
+  <div class="confetti-piece" style="left:80%; top:22%; background:#F04452; border-radius:2px; animation-delay:0.5s;"></div>
+  <div class="confetti-piece" style="left:35%; top:40%; background:#FFD700; border-radius:50%; animation-delay:0.6s;"></div>
+  <div class="confetti-piece" style="left:70%; top:35%; background:#3182F6; border-radius:2px; animation-delay:0.4s;"></div>
+</div>
+
+<div style="background:#fff; flex:1; display:flex; flex-direction:column; position:relative;">
+  <div style="padding:60px 24px 0; text-align:center;">
+    <div class="celebrate-anim" style="position:relative; width:120px; height:120px; margin:0 auto 20px;">
+      <div class="pulse-ring-el"></div>
+      <div style="width:120px; height:120px; border-radius:50%; background:linear-gradient(135deg,#FF7A00,#FF9F40); display:flex; align-items:center; justify-content:center;">
+        <span class="flame-anim" style="font-size:64px;">🔥</span>
+      </div>
+    </div>
+    <div class="celebrate-anim" style="font-size:14px; color:#FF7A00; font-weight:700; letter-spacing:1px; margin-bottom:6px;">3DAY STREAK</div>
+    <div class="celebrate-anim" style="font-size:28px; font-weight:700; line-height:1.3; margin-bottom:8px;">출석 완료!</div>
+    <div style="font-size:14px; color:#8B95A1;">3일 연속 출석 중이에요</div>
+  </div>
+
+  <div class="scale-num-anim glow-orange" style="margin:32px 20px 0; background:linear-gradient(135deg,#FF7A00 0%,#FF9F40 100%); border-radius:24px; padding:24px 20px; text-align:center;">
+    <div style="display:flex; align-items:baseline; justify-content:center; gap:4px; margin-bottom:12px;">
+      <span style="font-size:18px; font-weight:700; color:rgba(255,255,255,0.85);">+</span>
+      <span style="font-size:56px; font-weight:700; color:white; line-height:1;">20</span>
+      <span style="font-size:22px; font-weight:700; color:rgba(255,255,255,0.95);">점</span>
+    </div>
+    <div style="display:flex; align-items:center; justify-content:center; gap:8px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.25);">
+      <span style="font-size:13px; color:rgba(255,255,255,0.85);">500</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      <span style="font-size:18px; color:white; font-weight:700;">520점</span>
+    </div>
+  </div>
+
+  <div class="slide-anim" style="margin:14px 20px 0; background:#FFF1E0; border-radius:12px; padding:12px 14px; display:flex; align-items:center; gap:10px;">
+    <div style="font-size:18px;">📅</div>
+    <div style="flex:1;">
+      <div style="font-size:12px; font-weight:700; color:#FF7A00;">내일 출석하면 +25점</div>
+      <div style="font-size:11px; color:#8B95A1; margin-top:1px;">4일 연속 보너스 적용</div>
+    </div>
+  </div>
+
+  <div style="margin-top:auto; padding:24px 20px 16px;">
+    <button class="btn-primary" onclick="goTo(16)" style="background:linear-gradient(135deg,#3182F6,#1A5FCC); display:flex; align-items:center; justify-content:center; gap:8px;">
+      <span style="font-size:18px;">🧠</span> 10초 퀴즈로 +30점 더 받기
+    </button>
+    <div style="text-align:center; margin-top:12px;">
+      <span onclick="goTo(3)" style="font-size:13px; color:#8B95A1; cursor:pointer;">홈으로 가기</span>
+    </div>
+  </div>
+</div>
+`;
+
+// 21. 퀴즈 정답 + 보상 (NEW) - 광고 후 정답 공개 + 30점 회수
+window.SCREEN_TEMPLATES[21] = `
+<div style="position:absolute; inset:0; pointer-events:none; overflow:hidden;">
+  <div class="confetti-piece" style="left:12%; top:30%; background:#00C896; border-radius:2px; animation-delay:0.2s;"></div>
+  <div class="confetti-piece" style="left:25%; top:25%; background:#FFD700; border-radius:50%; animation-delay:0.4s;"></div>
+  <div class="confetti-piece" style="left:45%; top:20%; background:#3182F6; border-radius:2px; animation-delay:0.1s;"></div>
+  <div class="confetti-piece" style="left:65%; top:28%; background:#00C896; border-radius:50%; animation-delay:0.3s;"></div>
+  <div class="confetti-piece" style="left:80%; top:22%; background:#FF7A00; border-radius:2px; animation-delay:0.5s;"></div>
+  <div class="confetti-piece" style="left:35%; top:40%; background:#00C896; border-radius:50%; animation-delay:0.6s;"></div>
+  <div class="confetti-piece" style="left:70%; top:35%; background:#FFD700; border-radius:2px; animation-delay:0.4s;"></div>
+</div>
+
+<div style="background:#fff; flex:1; display:flex; flex-direction:column; position:relative;">
+  <div style="display:flex; align-items:center; justify-content:center; padding:16px 20px 8px; gap:6px;">
+    <div style="display:flex; gap:3px;">
+      <div style="width:6px; height:6px; border-radius:50%; background:#00C896;"></div>
+      <div style="width:6px; height:6px; border-radius:50%; background:#00C896;"></div>
+      <div style="width:6px; height:6px; border-radius:50%; background:#E5E8EB;"></div>
+    </div>
+    <span style="font-size:13px; font-weight:700;">2 / 3</span>
+  </div>
+
+  <div style="padding:24px 20px 0; text-align:center;">
+    <div class="celebrate-anim" style="width:100px; height:100px; margin:0 auto 16px; position:relative;">
+      <div style="position:absolute; inset:0; border-radius:50%; background:#E5F9F1;"></div>
+      <div style="position:absolute; inset:12px; border-radius:50%; background:#00C896; display:flex; align-items:center; justify-content:center;">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg>
+      </div>
+      <div style="position:absolute; top:-8px; right:0; font-size:22px;">✨</div>
+    </div>
+    <div class="celebrate-anim" style="font-size:32px; font-weight:700; color:#00C896; line-height:1; margin-bottom:8px;">정답!</div>
+    <div style="display:inline-block; background:#E5F9F1; border-radius:8px; padding:6px 12px;">
+      <span style="font-size:13px; font-weight:700; color:#00C896;">정답: KIA 타이거즈</span>
+    </div>
+  </div>
+
+  <div class="scale-num-anim" style="margin:24px 20px 0; background:linear-gradient(135deg,#00C896 0%,#00A57D 100%); border-radius:24px; padding:24px 20px; text-align:center; box-shadow:0 0 30px rgba(0,200,150,0.3);">
+    <div style="display:flex; align-items:baseline; justify-content:center; gap:4px; margin-bottom:12px;">
+      <span style="font-size:18px; font-weight:700; color:rgba(255,255,255,0.85);">+</span>
+      <span style="font-size:56px; font-weight:700; color:white; line-height:1;">30</span>
+      <span style="font-size:22px; font-weight:700; color:rgba(255,255,255,0.95);">점</span>
+    </div>
+    <div style="display:flex; align-items:center; justify-content:center; gap:8px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.25);">
+      <span style="font-size:13px; color:rgba(255,255,255,0.85);">520</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      <span style="font-size:18px; color:white; font-weight:700;">550점</span>
+    </div>
+  </div>
+
+  <div class="slide-anim" style="margin:14px 20px 0; background:#F2F4F6; border-radius:14px; padding:14px 16px;">
+    <div style="font-size:12px; color:#8B95A1; margin-bottom:8px;">📊 1,247명의 답변</div>
+    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:4px;">
+      <div style="text-align:center;">
+        <div style="height:24px; background:#00C896; border-radius:4px; display:flex; align-items:center; justify-content:center; color:white; font-size:11px; font-weight:700;">68%</div>
+        <div style="font-size:9px; color:#00C896; font-weight:700; margin-top:3px;">KIA ✓</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="height:24px; background:#E5E8EB; border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700;">12%</div>
+        <div style="font-size:9px; color:#8B95A1; margin-top:3px;">삼성</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="height:24px; background:#E5E8EB; border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700;">15%</div>
+        <div style="font-size:9px; color:#8B95A1; margin-top:3px;">LG</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="height:24px; background:#E5E8EB; border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700;">5%</div>
+        <div style="font-size:9px; color:#8B95A1; margin-top:3px;">두산</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-anim" style="margin:12px 20px 0; background:#EBF3FF; border-radius:12px; padding:12px 14px; display:flex; align-items:center; gap:10px;">
+    <div style="font-size:18px;">🎯</div>
+    <div style="flex:1;">
+      <div style="font-size:12px; font-weight:700; color:#3182F6;">마지막 1문제 남았어요</div>
+      <div style="font-size:11px; color:#8B95A1; margin-top:1px;">전부 풀면 +30점 보너스</div>
+    </div>
+  </div>
+
+  <div style="margin-top:auto; padding:24px 20px 16px;">
+    <button class="btn-primary">마지막 퀴즈 풀기 →</button>
+    <div style="text-align:center; margin-top:12px;">
+      <span onclick="goTo(3)" style="font-size:13px; color:#8B95A1; cursor:pointer;">홈으로 가기</span>
+    </div>
+  </div>
+</div>
+`;
+
+// 22. 시즌 종료 자랑 공유 (NEW) - 시즌 전체 결산 자랑
+window.SCREEN_TEMPLATES[22] = `
+<div style="display:flex; align-items:center; justify-content:space-between; padding:16px 20px 8px; background:#fff;">
+  <div class="header-back" onclick="goTo(17)">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#191F28" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15,18 9,12 15,6"/></svg>
+  </div>
+  <span style="font-size:18px; font-weight:700;">시즌 결산 자랑</span>
+  <div style="width:32px;"></div>
+</div>
+
+<div class="scroll-area" style="background:#fff;">
+  <div style="padding:24px 20px;">
+    <!-- 시즌 결산 카드 (골드 그라데이션) -->
+    <div class="celebrate-anim" style="background:linear-gradient(135deg,#FFD700 0%,#FFA500 50%,#FF6B00 100%); border-radius:24px; padding:32px 24px; text-align:center; color:white; box-shadow:0 16px 40px rgba(255,165,0,0.3); position:relative; overflow:hidden;">
+
+      <!-- 장식 패턴 -->
+      <div style="position:absolute; top:-30px; right:-30px; width:140px; height:140px; border-radius:50%; background:rgba(255,255,255,0.1);"></div>
+      <div style="position:absolute; bottom:-20px; left:-20px; width:100px; height:100px; border-radius:50%; background:rgba(255,255,255,0.08);"></div>
+
+      <div style="position:relative;">
+        <div style="font-size:14px; font-weight:700; letter-spacing:2px; opacity:0.9; margin-bottom:8px;">SEASON 12 ENDED</div>
+        <div style="font-size:64px; margin-bottom:12px;">🏆</div>
+        <div style="font-size:22px; font-weight:700; line-height:1.4; margin-bottom:24px;">시즌 12 결산<br>승급 확정!</div>
+
+        <!-- 순위 변동 메인 -->
+        <div style="background:rgba(255,255,255,0.2); border-radius:16px; padding:18px 16px; margin-bottom:20px; backdrop-filter:blur(10px);">
+          <div style="display:flex; align-items:center; justify-content:center; gap:12px;">
+            <div>
+              <div style="font-size:24px; font-weight:700; opacity:0.7;">28위</div>
+              <div style="font-size:9px; opacity:0.7;">시작</div>
+            </div>
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            <div>
+              <div style="font-size:48px; font-weight:700; line-height:1;">3위</div>
+              <div style="font-size:11px; font-weight:700; margin-top:2px;">▲ 25 점프</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 시즌 통계 3분할 -->
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:24px;">
+          <div style="background:rgba(255,255,255,0.15); border-radius:12px; padding:12px 6px;">
+            <div style="font-size:20px; font-weight:700;">73%</div>
+            <div style="font-size:9px; opacity:0.85; margin-top:2px;">시즌 적중률</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.15); border-radius:12px; padding:12px 6px;">
+            <div style="font-size:20px; font-weight:700;">+1,247</div>
+            <div style="font-size:9px; opacity:0.85; margin-top:2px;">획득 점수</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.15); border-radius:12px; padding:12px 6px;">
+            <div style="font-size:20px; font-weight:700;">8연승</div>
+            <div style="font-size:9px; opacity:0.85; margin-top:2px;">최장 연승</div>
+          </div>
+        </div>
+
+        <!-- 칭호 변화 -->
+        <div style="background:rgba(255,255,255,0.18); border-radius:12px; padding:14px 16px; margin-bottom:24px;">
+          <div style="display:flex; align-items:center; justify-content:center; gap:10px;">
+            <div style="opacity:0.7;">
+              <div style="font-size:11px; opacity:0.85;">Lv 12</div>
+              <div style="font-size:13px; font-weight:600;">판단의 눈</div>
+            </div>
+            <span style="font-size:18px; opacity:0.8;">→</span>
+            <div>
+              <div style="font-size:11px; font-weight:700;">Lv 19</div>
+              <div style="font-size:14px; font-weight:700;">흐름을 읽는 자</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 사용자 정보 -->
+        <div style="padding-top:20px; border-top:1px solid rgba(255,255,255,0.25);">
+          <div style="display:flex; align-items:center; justify-content:center; gap:12px; margin-bottom:6px;">
+            <div style="width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg,#3182F6,#1A5FCC); border:2px solid white; display:flex; align-items:center; justify-content:center;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            <div style="text-align:left;">
+              <div style="font-size:12px; font-weight:700;">코스피_3847</div>
+              <div style="font-size:10px; opacity:0.85;">챔피언스 리그 승급 🚀</div>
+            </div>
+          </div>
+          <div style="font-size:10px; opacity:0.7; margin-top:8px;">pollmarket.app</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 공유 버튼 -->
+  <div style="padding:0 20px 16px;">
+    <div style="font-size:13px; font-weight:700; margin-bottom:12px;">시즌 결산 어디로 자랑할까요?</div>
+    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:10px;">
+      <div style="text-align:center; cursor:pointer;">
+        <div style="width:56px; height:56px; border-radius:16px; background:#FEE500; display:flex; align-items:center; justify-content:center; margin:0 auto 6px; font-size:24px;">💬</div>
+        <div style="font-size:11px;">카톡</div>
+      </div>
+      <div style="text-align:center; cursor:pointer;">
+        <div style="width:56px; height:56px; border-radius:16px; background:linear-gradient(135deg,#FFE066,#FF7A6B,#C13584); display:flex; align-items:center; justify-content:center; margin:0 auto 6px; font-size:24px; color:white;">📷</div>
+        <div style="font-size:11px;">인스타</div>
+      </div>
+      <div style="text-align:center; cursor:pointer;">
+        <div style="width:56px; height:56px; border-radius:16px; background:#191F28; display:flex; align-items:center; justify-content:center; margin:0 auto 6px; color:white; font-size:22px; font-weight:700;">𝕏</div>
+        <div style="font-size:11px;">X</div>
+      </div>
+      <div style="text-align:center; cursor:pointer;">
+        <div style="width:56px; height:56px; border-radius:16px; background:#F2F4F6; display:flex; align-items:center; justify-content:center; margin:0 auto 6px;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#191F28" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </div>
+        <div style="font-size:11px;">링크</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="padding:12px 20px 16px; background:#fff; border-top:1px solid #E5E8EB;">
+  <button class="btn-primary" onclick="goTo(3)">홈으로</button>
+</div>
+`;
+
+// 23. 리그 갱신 자랑 공유 (NEW) - 단일 폴 결과로 인한 순위 변동 자랑
+window.SCREEN_TEMPLATES[23] = `
+<div style="display:flex; align-items:center; justify-content:space-between; padding:16px 20px 8px; background:#fff;">
+  <div class="header-back" onclick="goTo(8)">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#191F28" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15,18 9,12 15,6"/></svg>
+  </div>
+  <span style="font-size:18px; font-weight:700;">순위 자랑</span>
+  <div style="width:32px;"></div>
+</div>
+
+<div class="scroll-area" style="background:#fff;">
+  <div style="padding:24px 20px;">
+    <!-- 순위 변동 카드 (그린 그라데이션) -->
+    <div class="celebrate-anim" style="background:linear-gradient(135deg,#00C896 0%,#00A57D 100%); border-radius:24px; padding:32px 24px; text-align:center; color:white; box-shadow:0 16px 40px rgba(0,200,150,0.3); position:relative; overflow:hidden;">
+
+      <!-- 장식 -->
+      <div style="position:absolute; top:-30px; right:-30px; width:120px; height:120px; border-radius:50%; background:rgba(255,255,255,0.08);"></div>
+      <div style="position:absolute; bottom:-20px; left:-20px; width:80px; height:80px; border-radius:50%; background:rgba(255,255,255,0.06);"></div>
+
+      <div style="position:relative;">
+        <div style="font-size:14px; font-weight:700; letter-spacing:1px; opacity:0.9; margin-bottom:8px;">RANKING UP</div>
+        <div style="font-size:48px; margin-bottom:8px;">🚀</div>
+        <div style="font-size:18px; font-weight:700; line-height:1.4; margin-bottom:24px;">코스피 1부 리그<br>순위 점프!</div>
+
+        <!-- 순위 변동 -->
+        <div style="background:rgba(255,255,255,0.2); border-radius:16px; padding:20px 16px; margin-bottom:20px;">
+          <div style="display:flex; align-items:center; justify-content:center; gap:14px;">
+            <div>
+              <div style="font-size:32px; font-weight:700; opacity:0.7; line-height:1;">28<span style="font-size:16px;">위</span></div>
+              <div style="font-size:9px; opacity:0.7; margin-top:4px;">이전</div>
+            </div>
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            <div>
+              <div style="font-size:56px; font-weight:700; line-height:1;">22<span style="font-size:24px;">위</span></div>
+              <div style="font-size:11px; font-weight:700; margin-top:4px;">▲ 6 점프</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 적중 정보 -->
+        <div style="display:flex; align-items:center; justify-content:center; gap:12px; margin-bottom:20px;">
+          <div style="background:rgba(255,255,255,0.18); border-radius:10px; padding:8px 14px;">
+            <div style="font-size:10px; opacity:0.85;">적중 폴</div>
+            <div style="font-size:12px; font-weight:700;">코스피 하락 ▼</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.18); border-radius:10px; padding:8px 14px;">
+            <div style="font-size:10px; opacity:0.85;">소수파 ×1.8</div>
+            <div style="font-size:14px; font-weight:700;">+180점</div>
+          </div>
+        </div>
+
+        <!-- 사용자 정보 -->
+        <div style="padding-top:20px; border-top:1px solid rgba(255,255,255,0.25);">
+          <div style="display:flex; align-items:center; justify-content:center; gap:12px; margin-bottom:6px;">
+            <div style="width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg,#3182F6,#1A5FCC); border:2px solid white; display:flex; align-items:center; justify-content:center;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            <div style="text-align:left;">
+              <div style="font-size:12px; font-weight:700;">코스피_3847</div>
+              <div style="font-size:10px; opacity:0.85;">Lv 12 · 판단의 눈 · 4연승 🔥</div>
+            </div>
+          </div>
+          <div style="font-size:10px; opacity:0.7; margin-top:8px;">pollmarket.app</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 공유 버튼 -->
+  <div style="padding:0 20px 16px;">
+    <div style="font-size:13px; font-weight:700; margin-bottom:12px;">순위 점프 어디로 자랑할까요?</div>
+    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:10px;">
+      <div style="text-align:center; cursor:pointer;">
+        <div style="width:56px; height:56px; border-radius:16px; background:#FEE500; display:flex; align-items:center; justify-content:center; margin:0 auto 6px; font-size:24px;">💬</div>
+        <div style="font-size:11px;">카톡</div>
+      </div>
+      <div style="text-align:center; cursor:pointer;">
+        <div style="width:56px; height:56px; border-radius:16px; background:linear-gradient(135deg,#FFE066,#FF7A6B,#C13584); display:flex; align-items:center; justify-content:center; margin:0 auto 6px; font-size:24px; color:white;">📷</div>
+        <div style="font-size:11px;">인스타</div>
+      </div>
+      <div style="text-align:center; cursor:pointer;">
+        <div style="width:56px; height:56px; border-radius:16px; background:#191F28; display:flex; align-items:center; justify-content:center; margin:0 auto 6px; color:white; font-size:22px; font-weight:700;">𝕏</div>
+        <div style="font-size:11px;">X</div>
+      </div>
+      <div style="text-align:center; cursor:pointer;">
+        <div style="width:56px; height:56px; border-radius:16px; background:#F2F4F6; display:flex; align-items:center; justify-content:center; margin:0 auto 6px;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#191F28" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </div>
+        <div style="font-size:11px;">링크</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="padding:12px 20px 16px; background:#fff; border-top:1px solid #E5E8EB;">
+  <button class="btn-primary" onclick="goTo(3)">홈으로</button>
+</div>
+`;
+
+</script>
+<script>
+// 첫 화면 로드
+window.addEventListener('load', () => {
+  goTo(1);
+});
+</script>
+</body>
+</html>
